@@ -87,6 +87,8 @@ El backend es una librería Python (3.11 o superior, con `ortools` y `jsonschema
 | `resolver.py` | Resolver con límite de tiempo, leer las estadísticas del solver y escribir `solucion.json`; si no hay solución, explicar qué accesos quedan sin cubrir |
 | `voraz.py` | Algoritmo voraz de referencia: añadir en cada paso el dispositivo con más cobertura nueva por euro hasta agotar el presupuesto |
 | `experimentos.py` | Barridos del análisis de sensibilidad y de la frontera de Pareto; guardar CSV y soluciones |
+| `simulado.py` | Backend simulado para el frontend (**ya implementado**). Expone la misma interfaz que el real, pero devuelve las soluciones de ejemplo de `soluciones/` |
+| `real.py` | Adaptador que se crea al integrar. Expone la interfaz sobre `resolver`, `voraz` y `experimentos` |
 
 ### Requisitos funcionales
 
@@ -114,7 +116,7 @@ El backend es una librería Python (3.11 o superior, con `ortools` y `jsonschema
 
 ## Contrato entre roles: solucion.json
 
-El backend escribe y el frontend solo lee este fichero; es lo único que comparten. El esquema está en `datos/solucion.schema.json` y hay un ejemplo en `soluciones/ejemplo_estudio_40.json` para que el frontend trabaje antes de que el modelo funcione. **Cualquier cambio en el esquema se acuerda entre los dos roles.**
+El backend escribe y el frontend solo lee este fichero; es lo único que comparten. El esquema está en `datos/solucion.schema.json` y en `soluciones/` hay ejemplos para que el frontend trabaje antes de que el modelo funcione. **Cualquier cambio en el esquema se acuerda entre los dos roles.**
 
 | Campo | Tipo | Para qué lo usa el frontend |
 | --- | --- | --- |
@@ -128,6 +130,21 @@ El backend escribe y el frontend solo lee este fichero; es lo único que compart
 | `metricas` | coste en euros, % de superficie cubierta, valor del objetivo, tiempo en s, ramas, conflictos | Panel de métricas y gráficas |
 | `explicacion[]` | `{acceso, motivo, restriccion}` (vacía si todo se cumple) | Mostrar por qué no hay solución completa |
 | `historial[]` | `{t_s, objetivo, coste_eur, cobertura_pct, dispositivos[]}`, una por solución intermedia | Fotogramas de la animación del solver (RF-F7) |
+
+### Interfaz del backend (la que llama `app.py`)
+
+| Función | Devuelve |
+| --- | --- |
+| `escenarios()` | Lista de ids de escenario disponibles |
+| `resolver(escenario, presupuesto_eur, metodo)` | Un dict que cumple `solucion.schema.json`. `metodo` es `cpsat` o `voraz` |
+| `pareto(escenario)` | Filas del barrido con las columnas `escenario, metodo, presupuesto_eur, coste_eur, cobertura_pct, accesos_protegidos, objetivo, tiempo_s, ilustrativo` |
+
+Hay dos implementaciones:
+
+- **`sensores/simulado.py` (ya existe).** Devuelve el ejemplo con el mayor presupuesto que no supere el pedido y lee `soluciones/pareto_<escenario>.csv`.
+- **`sensores/real.py` (se crea al integrar).** Llama al solver o lee las soluciones y el CSV que escribe `experimentos.py`.
+
+`app.py` elige entre las dos con `BACKEND = "simulado"` o `"real"`.
 
 ## Rol 2: frontend y presentación
 
@@ -203,7 +220,7 @@ gantt
     Integración (2D, luego 3D)          :2026-12-07, 2d
 ```
 
-El frontend puede empezar el visor con `soluciones/ejemplo_estudio_40.json` sin esperar al modelo. La integración del 7-dic consiste en cambiar ese ejemplo por las soluciones reales. La vista 3D y la animación del solver se hacen el 7 y el 8 de diciembre, solo si el visor 2D ya funciona; si no, la demo va en 2D sin perder nada esencial.
+El frontend puede empezar el visor con el backend simulado (`sensores/simulado.py`) sin esperar al modelo. La integración del 7-dic consiste en crear `sensores/real.py` con la misma interfaz y cambiar `BACKEND` a `"real"` en `app.py`. La vista 3D y la animación del solver se hacen el 7 y el 8 de diciembre, solo si el visor 2D ya funciona; si no, la demo va en 2D sin perder nada esencial.
 
 | Riesgo | Plan de respuesta |
 | --- | --- |

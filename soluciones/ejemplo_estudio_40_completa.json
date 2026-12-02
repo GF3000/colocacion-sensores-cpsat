@@ -1,0 +1,429 @@
+{
+ "version": "1",
+ "escenario": "estudio_40",
+ "metodo": "cpsat",
+ "plano": "planos/estudio_40.txt",
+ "ilustrativo": true,
+ "parametros": {
+  "presupuesto_eur": 600,
+  "alcance_interior_m": 15,
+  "pesos": {
+   "w_cobertura": 10,
+   "w_redundancia": 20,
+   "w_coste": 1,
+   "w_solape": 2
+  },
+  "restricciones_activas": [
+   "R1",
+   "R2",
+   "R3",
+   "R4",
+   "R5",
+   "R6",
+   "R7",
+   "R8"
+  ]
+ },
+ "estado": "OPTIMAL",
+ "dispositivos": [
+  {
+   "id_tipo": "PAN",
+   "fila": 1,
+   "columna": 1,
+   "orientacion_deg": null
+  },
+  {
+   "id_tipo": "SIR",
+   "fila": 1,
+   "columna": 8,
+   "orientacion_deg": null
+  },
+  {
+   "id_tipo": "PIR",
+   "fila": 8,
+   "columna": 14,
+   "orientacion_deg": 180
+  },
+  {
+   "id_tipo": "MAG",
+   "fila": 0,
+   "columna": 6,
+   "orientacion_deg": null
+  },
+  {
+   "id_tipo": "MAG",
+   "fila": 7,
+   "columna": 15,
+   "orientacion_deg": null
+  }
+ ],
+ "cobertura": [
+  [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ ],
+ "accesos": [
+  {
+   "id": "ventana_1",
+   "tipo": "ventana",
+   "celdas": [
+    {
+     "fila": 0,
+     "columna": 6
+    },
+    {
+     "fila": 0,
+     "columna": 7
+    }
+   ],
+   "protegido_por": [
+    3
+   ]
+  },
+  {
+   "id": "puerta_2",
+   "tipo": "puerta",
+   "celdas": [
+    {
+     "fila": 5,
+     "columna": 0
+    },
+    {
+     "fila": 6,
+     "columna": 0
+    }
+   ],
+   "protegido_por": [
+    2
+   ]
+  },
+  {
+   "id": "ventana_soleada_3",
+   "tipo": "ventana_soleada",
+   "celdas": [
+    {
+     "fila": 7,
+     "columna": 15
+    },
+    {
+     "fila": 8,
+     "columna": 15
+    }
+   ],
+   "protegido_por": [
+    4
+   ]
+  }
+ ],
+ "metricas": {
+  "coste_eur": 496.7,
+  "cobertura_pct": 68.5,
+  "objetivo": 323.3,
+  "cota_objetivo": null,
+  "tiempo_s": 1.24,
+  "ramas": null,
+  "conflictos": null
+ },
+ "explicacion": [],
+ "historial": [
+  {
+   "t_s": 0.1,
+   "objetivo": -646.7,
+   "coste_eur": 426.7,
+   "cobertura_pct": 68.5,
+   "dispositivos": [
+    {
+     "id_tipo": "PAN",
+     "fila": 1,
+     "columna": 1,
+     "orientacion_deg": null
+    },
+    {
+     "id_tipo": "SIR",
+     "fila": 1,
+     "columna": 8,
+     "orientacion_deg": null
+    },
+    {
+     "id_tipo": "PIR",
+     "fila": 8,
+     "columna": 14,
+     "orientacion_deg": 180
+    }
+   ]
+  },
+  {
+   "t_s": 0.35,
+   "objetivo": -606.7,
+   "coste_eur": 426.7,
+   "cobertura_pct": 25.2,
+   "dispositivos": [
+    {
+     "id_tipo": "PAN",
+     "fila": 1,
+     "columna": 1,
+     "orientacion_deg": null
+    },
+    {
+     "id_tipo": "SIR",
+     "fila": 1,
+     "columna": 8,
+     "orientacion_deg": null
+    },
+    {
+     "id_tipo": "PIR",
+     "fila": 8,
+     "columna": 1,
+     "orientacion_deg": 90
+    }
+   ]
+  },
+  {
+   "t_s": 0.71,
+   "objetivo": -161.7,
+   "coste_eur": 461.7,
+   "cobertura_pct": 68.5,
+   "dispositivos": [
+    {
+     "id_tipo": "PAN",
+     "fila": 1,
+     "columna": 1,
+     "orientacion_deg": null
+    },
+    {
+     "id_tipo": "SIR",
+     "fila": 1,
+     "columna": 8,
+     "orientacion_deg": null
+    },
+    {
+     "id_tipo": "PIR",
+     "fila": 8,
+     "columna": 14,
+     "orientacion_deg": 180
+    },
+    {
+     "id_tipo": "MAG",
+     "fila": 0,
+     "columna": 6,
+     "orientacion_deg": null
+    }
+   ]
+  },
+  {
+   "t_s": 1.24,
+   "objetivo": 323.3,
+   "coste_eur": 496.7,
+   "cobertura_pct": 68.5,
+   "dispositivos": [
+    {
+     "id_tipo": "PAN",
+     "fila": 1,
+     "columna": 1,
+     "orientacion_deg": null
+    },
+    {
+     "id_tipo": "SIR",
+     "fila": 1,
+     "columna": 8,
+     "orientacion_deg": null
+    },
+    {
+     "id_tipo": "PIR",
+     "fila": 8,
+     "columna": 14,
+     "orientacion_deg": 180
+    },
+    {
+     "id_tipo": "MAG",
+     "fila": 0,
+     "columna": 6,
+     "orientacion_deg": null
+    },
+    {
+     "id_tipo": "MAG",
+     "fila": 7,
+     "columna": 15,
+     "orientacion_deg": null
+    }
+   ]
+  }
+ ]
+}

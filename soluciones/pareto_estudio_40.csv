@@ -1,0 +1,10 @@
+escenario,metodo,presupuesto_eur,coste_eur,cobertura_pct,accesos_protegidos,objetivo,tiempo_s,ilustrativo
+estudio_40,cpsat,400,355.8,0.0,0,-1855.8,0.6,True
+estudio_40,cpsat,450,426.7,25.2,2,-606.7,0.65,True
+estudio_40,cpsat,500,496.7,68.5,3,323.3,0.7,True
+estudio_40,cpsat,550,496.7,68.5,3,323.3,0.75,True
+estudio_40,cpsat,600,496.7,68.5,3,323.3,0.8,True
+estudio_40,cpsat,650,496.7,68.5,3,323.3,0.85,True
+estudio_40,cpsat,700,496.7,68.5,3,323.3,0.9,True
+estudio_40,cpsat,750,496.7,68.5,3,323.3,0.95,True
+estudio_40,cpsat,800,496.7,68.5,3,323.3,1.0,True

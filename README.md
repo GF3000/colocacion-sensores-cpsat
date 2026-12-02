@@ -13,7 +13,16 @@ Dado el plano de una vivienda y el catálogo de un kit de alarma, el sistema dec
 | **Backend** (modelo razonador) | `sensores/` | `solucion.json` válidas para los 3 escenarios, voraz de referencia, barridos de Pareto |
 | **Frontend** (visualización y presentación) | `app.py` | App de Streamlit (2D, comparación, Pareto, 3D y animación), diapositivas y vídeo de respaldo |
 
-Los dos roles **solo comparten el contrato** [`datos/solucion.schema.json`](datos/solucion.schema.json). El frontend puede empezar ya con la solución de ejemplo [`soluciones/ejemplo_estudio_40.json`](soluciones/ejemplo_estudio_40.json), sin esperar al modelo. Esa solución es ilustrativa, hecha a mano.
+Los dos roles **solo comparten el contrato** [`datos/solucion.schema.json`](datos/solucion.schema.json) y una interfaz de tres funciones: `escenarios()`, `resolver(escenario, presupuesto_eur, metodo)` y `pareto(escenario)`.
+
+El frontend puede trabajar ya, sin modelo, con el **backend simulado** [`sensores/simulado.py`](sensores/simulado.py). Este backend devuelve soluciones de ejemplo fijas de `soluciones/`, que son ilustrativas y están hechas a mano:
+
+- `ejemplo_estudio_40.json`: CP-SAT con 450 €. Queda RELAJADO, con un acceso sin proteger, y tiene historial.
+- `ejemplo_estudio_40_completa.json`: CP-SAT con 600 €. Sale OPTIMAL y tiene historial de 4 fotogramas.
+- `ejemplo_estudio_40_voraz.json`: voraz con 450 €. Es peor que CP-SAT con el mismo presupuesto.
+- `pareto_estudio_40.csv`: barrido de presupuesto.
+
+El día de la integración, en `app.py` se cambia `BACKEND = "simulado"` por `"real"`.
 
 ## Empezar
 
@@ -21,9 +30,9 @@ Los dos roles **solo comparten el contrato** [`datos/solucion.schema.json`](dato
 python -m venv .venv
 # Windows: .venv\Scripts\activate    ·    Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-pytest                                  # comprueba datos, planos y contrato
-python scripts/generar_ejemplo.py       # regenera la solución de ejemplo
-streamlit run app.py                    # abre el visor (esqueleto)
+pytest                                  # comprueba datos, planos, contrato y backend simulado
+python scripts/generar_ejemplo.py       # regenera las soluciones de ejemplo del backend simulado
+streamlit run app.py                    # abre el visor (con el backend simulado)
 ```
 
 ## Estructura
@@ -32,9 +41,9 @@ streamlit run app.py                    # abre el visor (esqueleto)
 datos/        catálogo de dispositivos, restricciones del modelo y sus esquemas (JSON Schema 2020-12)
               + solucion.schema.json, el contrato entre backend y frontend
 planos/       planos de los escenarios en texto (# muro, . libre, P puerta, V ventana, S ventana soleada, R radiador)
-sensores/     backend: carga.py (hecho), geometria, modelo, resolver, voraz, experimentos (por hacer)
-soluciones/   soluciones precalculadas (de momento, el ejemplo)
-app.py        frontend de Streamlit (esqueleto)
+sensores/     backend: carga.py y simulado.py (hechos); geometria, modelo, resolver, voraz, experimentos (por hacer)
+soluciones/   soluciones precalculadas (de momento, los ejemplos del backend simulado y su barrido de Pareto)
+app.py        frontend de Streamlit (métricas, explicación y Pareto con el backend simulado)
 scripts/      utilidades (generar_ejemplo.py)
 tests/        pytest
 docs/         arquitectura y requisitos, propuesta inicial
@@ -46,9 +55,10 @@ docs/         arquitectura y requisitos, propuesta inicial
 - [x] Restricciones R1-R8, objetivo, escenarios y análisis de sensibilidad (`datos/restricciones.json`)
 - [x] Contrato `solucion.json` con esquema y ejemplo
 - [x] Plano del estudio de 40 m²
+- [x] Backend simulado para que el frontend trabaje sin modelo (`sensores/simulado.py`)
 - [ ] Planos del piso de 90 m² y del chalet de 200 m²
 - [ ] Backend: geometría, modelo CP-SAT, resolver, voraz, experimentos
-- [ ] Frontend: plano 2D, comparación, Pareto, vista 3D, animación del solver
+- [ ] Frontend: plano 2D, comparación, vista 3D, animación del solver (ya muestra métricas, explicación y una curva de Pareto simple)
 - [ ] Diapositivas y vídeo de respaldo
 
 ## Datos

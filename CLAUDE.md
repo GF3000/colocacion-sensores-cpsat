@@ -7,7 +7,13 @@ Antes de cambiar algo, lee `docs/arquitectura.md`: módulos, requisitos (RF-B*, 
 ## Roles y fronteras
 - **Backend** (`sensores/`): carga → geometría (línea de visión, matriz de cobertura) → modelo CP-SAT (R1-R8 + objetivo) → resolver (escribe `solucion.json`, con `historial` y `explicacion`) + voraz + experimentos.
 - **Frontend** (`app.py`): solo **lee** `solucion.json` y el plano. Nunca importa `modelo.py` ni `geometria.py` para dibujar; si necesita algo que no está en la solución, se añade al contrato.
-- **Contrato** = `datos/solucion.schema.json`. Cambiarlo es una decisión de los dos roles: se actualiza el esquema, `scripts/generar_ejemplo.py`, el ejemplo de `soluciones/` y la tabla del contrato en `docs/arquitectura.md`, todo en el mismo commit.
+- **Interfaz del backend** (la usa `app.py`):
+  - `escenarios()`
+  - `resolver(escenario, presupuesto_eur, metodo)`, que devuelve un dict válido según el contrato
+  - `pareto(escenario)`, que devuelve filas con las columnas `escenario, metodo, presupuesto_eur, coste_eur, cobertura_pct, accesos_protegidos, objetivo, tiempo_s, ilustrativo`
+
+  `sensores/simulado.py` la cumple con los ejemplos de `soluciones/`. El backend real la expondrá en `sensores/real.py` (adaptador sobre `resolver`, `voraz` y `experimentos`), y `app.py` solo cambia `BACKEND = "simulado"` por `"real"`.
+- **Contrato** = `datos/solucion.schema.json`. Cambiarlo es una decisión de los dos roles: se actualiza el esquema, `scripts/generar_ejemplo.py`, los ejemplos de `soluciones/` y la tabla del contrato en `docs/arquitectura.md`, todo en el mismo commit.
 
 ## Convenciones
 - Todo en castellano: código (nombres), comentarios, documentos y mensajes de commit.
@@ -16,13 +22,13 @@ Antes de cambiar algo, lee `docs/arquitectura.md`: módulos, requisitos (RF-B*, 
 - Coordenadas: `fila` hacia abajo, `columna` hacia la derecha, desde 0. Celda de `tamano_celda_m` (0,5 m). `orientacion_deg`: 0 = este, 90 = norte, sentido antihorario. Metros a celdas con `carga.metros_a_celdas` (redondea hacia abajo).
 - Un **acceso** es una componente conexa de celdas `P`/`V`/`S` (`carga.accesos`). Es una propuesta pendiente de confirmar.
 - CP-SAT solo admite coeficientes enteros: los costes en euros se escalan (por ejemplo, a céntimos) dentro del modelo, no en los datos.
-- Las soluciones de ejemplo hechas a mano llevan `"ilustrativo": true`; las del solver, no.
+- Las soluciones de ejemplo hechas a mano llevan `"ilustrativo": true`; las del solver, no. Los ejemplos usan una geometría aproximada y una penalización de 500 por acceso sin proteger (`PEN_ACCESO` en `scripts/generar_ejemplo.py`). Ambas solo sirven para los ejemplos: no son el modelo.
 
 ## Comandos
 - `pip install -r requirements.txt` (Python 3.11 o superior)
-- `pytest`: valida datos, planos y contrato. Tiene que pasar antes de cada commit.
-- `python scripts/generar_ejemplo.py`: regenera `soluciones/ejemplo_estudio_40.json`.
-- `streamlit run app.py`: visor.
+- `pytest`: valida datos, planos, contrato y backend simulado. Tiene que pasar antes de cada commit.
+- `python scripts/generar_ejemplo.py`: regenera los 3 ejemplos y `pareto_estudio_40.csv` de `soluciones/`.
+- `streamlit run app.py`: visor (con `BACKEND = "simulado"` no necesita el modelo).
 - Previsto: `python -m sensores.resolver --escenario piso_90 --presupuesto 800 --salida soluciones/`.
 
 ## Datos
@@ -31,5 +37,5 @@ Antes de cambiar algo, lee `docs/arquitectura.md`: módulos, requisitos (RF-B*, 
 - Supuestos sin fuente (alcance de radio interior de 15 m, presupuestos, pesos, inventario): ver la tabla de supuestos en `docs/arquitectura.md`. Si se cambian, se actualiza esa tabla.
 
 ## Estado (2-dic-2026)
-Hecho: datos, esquemas, contrato con ejemplo, plano del estudio, `carga.py`, tests de datos, esqueletos del resto de módulos y de `app.py`.
-Pendiente: planos de 90 y 200 m², geometría, modelo, resolver, voraz, experimentos y todo el frontend.
+Hecho: datos, esquemas, contrato, plano del estudio, `carga.py`, backend simulado (`simulado.py` con 3 ejemplos y barrido de Pareto), `app.py` básico (métricas, explicación y Pareto), 16 tests y esqueletos del resto de módulos.
+Pendiente: planos de 90 y 200 m², geometría, modelo, resolver, voraz, experimentos, `sensores/real.py` y el frontend avanzado (plano 2D, comparación, 3D y animación).

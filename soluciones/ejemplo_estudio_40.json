@@ -41,8 +41,8 @@
   {
    "id_tipo": "PIR",
    "fila": 8,
-   "columna": 14,
-   "orientacion_deg": 180
+   "columna": 1,
+   "orientacion_deg": 90
   }
  ],
  "cobertura": [
@@ -53,8 +53,26 @@
    0,
    0,
    0,
+   1,
+   1,
    0,
    0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
    0,
    0,
    0,
@@ -89,27 +107,9 @@
    1,
    1,
    1,
-   1,
-   1,
    0,
    0,
    0,
-   0,
-   0,
-   0,
-   0,
-   0
-  ],
-  [
-   0,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
    0,
    0,
    0,
@@ -124,11 +124,11 @@
    1,
    1,
    1,
-   1,
-   1,
-   1,
-   1,
-   1,
+   0,
+   0,
+   0,
+   0,
+   0,
    0,
    0,
    0,
@@ -141,13 +141,31 @@
    1,
    1,
    1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
    1,
    1,
    1,
-   1,
-   1,
-   1,
-   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
    0,
    0,
    0,
@@ -155,56 +173,38 @@
    0
   ],
   [
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
+   0,
    1,
    0,
    0,
    0,
-   0
-  ],
-  [
    0,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
    0,
    0,
    0
   ],
   [
    0,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
    0,
    0
   ],
@@ -241,7 +241,9 @@
      "columna": 7
     }
    ],
-   "protegido_por": []
+   "protegido_por": [
+    2
+   ]
   },
   {
    "id": "puerta_2",
@@ -278,19 +280,14 @@
  ],
  "metricas": {
   "coste_eur": 426.7,
-  "cobertura_pct": 68.5,
-  "objetivo": 353.3,
+  "cobertura_pct": 25.2,
+  "objetivo": -606.7,
   "cota_objetivo": null,
   "tiempo_s": 0.48,
   "ramas": null,
   "conflictos": null
  },
  "explicacion": [
-  {
-   "acceso": "ventana_1",
-   "restriccion": "R8",
-   "motivo": "Con el presupuesto restante (23.30 €) no cabe ningún dispositivo que lo proteja; el más barato es MAG (35.00 €)."
-  },
   {
    "acceso": "ventana_soleada_3",
    "restriccion": "R8",
@@ -300,33 +297,7 @@
  "historial": [
   {
    "t_s": 0.12,
-   "objetivo": -106.7,
-   "coste_eur": 426.7,
-   "cobertura_pct": 25.2,
-   "dispositivos": [
-    {
-     "id_tipo": "PAN",
-     "fila": 1,
-     "columna": 1,
-     "orientacion_deg": null
-    },
-    {
-     "id_tipo": "SIR",
-     "fila": 1,
-     "columna": 8,
-     "orientacion_deg": null
-    },
-    {
-     "id_tipo": "PIR",
-     "fila": 8,
-     "columna": 1,
-     "orientacion_deg": 90
-    }
-   ]
-  },
-  {
-   "t_s": 0.48,
-   "objetivo": 353.3,
+   "objetivo": -646.7,
    "coste_eur": 426.7,
    "cobertura_pct": 68.5,
    "dispositivos": [
@@ -347,6 +318,32 @@
      "fila": 8,
      "columna": 14,
      "orientacion_deg": 180
+    }
+   ]
+  },
+  {
+   "t_s": 0.48,
+   "objetivo": -606.7,
+   "coste_eur": 426.7,
+   "cobertura_pct": 25.2,
+   "dispositivos": [
+    {
+     "id_tipo": "PAN",
+     "fila": 1,
+     "columna": 1,
+     "orientacion_deg": null
+    },
+    {
+     "id_tipo": "SIR",
+     "fila": 1,
+     "columna": 8,
+     "orientacion_deg": null
+    },
+    {
+     "id_tipo": "PIR",
+     "fila": 8,
+     "columna": 1,
+     "orientacion_deg": 90
     }
    ]
   }
