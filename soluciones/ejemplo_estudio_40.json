@@ -41,8 +41,8 @@
   {
    "id_tipo": "PIR",
    "fila": 8,
-   "columna": 1,
-   "orientacion_deg": 90
+   "columna": 14,
+   "orientacion_deg": 135
   }
  ],
  "cobertura": [
@@ -73,12 +73,12 @@
    1,
    1,
    1,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
    0,
    0
   ],
@@ -90,13 +90,13 @@
    1,
    1,
    1,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
    0,
    0
   ],
@@ -107,14 +107,14 @@
    1,
    1,
    1,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
    0,
    0
   ],
@@ -124,15 +124,15 @@
    1,
    1,
    1,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
    0,
    0
   ],
@@ -141,16 +141,16 @@
    1,
    1,
    1,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
    0,
    0
   ],
@@ -158,35 +158,35 @@
    1,
    1,
    1,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
    0,
    0
   ],
   [
    0,
    1,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
    0,
    0
   ],
@@ -280,10 +280,10 @@
  ],
  "metricas": {
   "coste_eur": 426.7,
-  "cobertura_pct": 25.2,
-  "objetivo": -606.7,
+  "cobertura_pct": 82.0,
+  "objetivo": 23.3,
   "cota_objetivo": null,
-  "tiempo_s": 0.48,
+  "tiempo_s": 0.52,
   "ramas": null,
   "conflictos": null
  },
@@ -296,10 +296,62 @@
  ],
  "historial": [
   {
-   "t_s": 0.12,
-   "objetivo": -646.7,
+   "t_s": 0.09,
+   "objetivo": -496.7,
    "coste_eur": 426.7,
-   "cobertura_pct": 68.5,
+   "cobertura_pct": 82.0,
+   "dispositivos": [
+    {
+     "id_tipo": "PAN",
+     "fila": 1,
+     "columna": 1,
+     "orientacion_deg": null
+    },
+    {
+     "id_tipo": "SIR",
+     "fila": 1,
+     "columna": 8,
+     "orientacion_deg": null
+    },
+    {
+     "id_tipo": "PIR",
+     "fila": 1,
+     "columna": 14,
+     "orientacion_deg": 225
+    }
+   ]
+  },
+  {
+   "t_s": 0.31,
+   "objetivo": -6.7,
+   "coste_eur": 426.7,
+   "cobertura_pct": 79.3,
+   "dispositivos": [
+    {
+     "id_tipo": "PAN",
+     "fila": 1,
+     "columna": 1,
+     "orientacion_deg": null
+    },
+    {
+     "id_tipo": "SIR",
+     "fila": 1,
+     "columna": 8,
+     "orientacion_deg": null
+    },
+    {
+     "id_tipo": "PIR",
+     "fila": 5,
+     "columna": 14,
+     "orientacion_deg": 180
+    }
+   ]
+  },
+  {
+   "t_s": 0.52,
+   "objetivo": 23.3,
+   "coste_eur": 426.7,
+   "cobertura_pct": 82.0,
    "dispositivos": [
     {
      "id_tipo": "PAN",
@@ -317,33 +369,7 @@
      "id_tipo": "PIR",
      "fila": 8,
      "columna": 14,
-     "orientacion_deg": 180
-    }
-   ]
-  },
-  {
-   "t_s": 0.48,
-   "objetivo": -606.7,
-   "coste_eur": 426.7,
-   "cobertura_pct": 25.2,
-   "dispositivos": [
-    {
-     "id_tipo": "PAN",
-     "fila": 1,
-     "columna": 1,
-     "orientacion_deg": null
-    },
-    {
-     "id_tipo": "SIR",
-     "fila": 1,
-     "columna": 8,
-     "orientacion_deg": null
-    },
-    {
-     "id_tipo": "PIR",
-     "fila": 8,
-     "columna": 1,
-     "orientacion_deg": 90
+     "orientacion_deg": 135
     }
    ]
   }

@@ -27,7 +27,7 @@ Antes de cambiar algo, lee `docs/arquitectura.md`: módulos, requisitos (RF-B*, 
 ## Comandos
 - `pip install -r requirements.txt` (Python 3.11 o superior)
 - `pytest`: valida datos, planos, contrato y backend simulado. Tiene que pasar antes de cada commit.
-- `python scripts/generar_ejemplo.py`: regenera los 3 ejemplos y `pareto_estudio_40.csv` de `soluciones/`.
+- `python scripts/generar_ejemplo.py`: regenera los 4 ejemplos y `pareto_estudio_40.csv` de `soluciones/`.
 - `streamlit run app.py`: visor (con `BACKEND = "simulado"` no necesita el modelo).
 - Previsto: `python -m sensores.resolver --escenario piso_90 --presupuesto 800 --salida soluciones/`.
 
@@ -37,5 +37,5 @@ Antes de cambiar algo, lee `docs/arquitectura.md`: módulos, requisitos (RF-B*, 
 - Supuestos sin fuente (alcance de radio interior de 15 m, presupuestos, pesos, inventario): ver la tabla de supuestos en `docs/arquitectura.md`. Si se cambian, se actualiza esa tabla.
 
 ## Estado (2-dic-2026)
-Hecho: datos, esquemas, contrato, plano del estudio, `carga.py`, backend simulado (`simulado.py` con 3 ejemplos y barrido de Pareto), `app.py` básico (métricas, explicación y Pareto), 16 tests y esqueletos del resto de módulos.
+Hecho: datos, esquemas, contrato, plano del estudio, `carga.py`, backend simulado (`simulado.py` con 4 ejemplos y barrido de Pareto), `app.py` básico (métricas, explicación y Pareto), 16 tests y esqueletos del resto de módulos.
 Pendiente: planos de 90 y 200 m², geometría, modelo, resolver, voraz, experimentos, `sensores/real.py` y el frontend avanzado (plano 2D, comparación, 3D y animación).

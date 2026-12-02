@@ -1,10 +1,14 @@
 """Genera las soluciones ILUSTRATIVAS que usa el backend simulado (sensores/simulado.py), para que el
 frontend pueda trabajar antes de que exista el modelo:
 
-  soluciones/ejemplo_estudio_40.json           CP-SAT, 450 €: dos accesos sin cubrir (RELAJADO), con historial
-  soluciones/ejemplo_estudio_40_completa.json  CP-SAT, 600 €: todos los accesos protegidos (OPTIMAL), con historial
-  soluciones/ejemplo_estudio_40_voraz.json     voraz, 450 €: peor que CP-SAT con el mismo presupuesto
-  soluciones/pareto_estudio_40.csv             barrido de presupuesto de 350 a 800 € (formato que usará experimentos.py)
+  soluciones/ejemplo_estudio_40.json            CP-SAT, 450 €: la ventana soleada sin proteger (RELAJADO), con historial
+  soluciones/ejemplo_estudio_40_completa.json   CP-SAT, 500 €: todos los accesos protegidos (OPTIMAL), con historial
+  soluciones/ejemplo_estudio_40_voraz.json      voraz, 450 €: con tan poco dinero coincide con CP-SAT
+  soluciones/ejemplo_estudio_40_voraz_600.json  voraz, 600 €: más superficie, pero gasta en PIR y deja la ventana soleada sin proteger
+  soluciones/pareto_estudio_40.csv              barrido de presupuesto de 350 a 800 € (formato que usará experimentos.py)
+
+Los PIR van en diagonal desde las esquinas, como los coloca un instalador: con su apertura de 88,5° cubren la sala
+entera. Las esquinas de la izquierda no valen, porque desde ahí el PIR vería la ventana soleada y el radiador (R8).
 
 No usa CP-SAT: las configuraciones están elegidas a mano y la cobertura se calcula con una geometría
 aproximada (sector + línea de visión por Bresenham) que solo sirve para estos ejemplos. La geometría de
@@ -30,34 +34,38 @@ SALIDA = RAIZ / "soluciones"
 
 # Configuraciones elegidas a mano (id_tipo, fila, columna, orientacion_deg).
 BASE = [("PAN", 1, 1, None), ("SIR", 1, 8, None)]
-PIR_NORTE = ("PIR", 8, 1, 90)          # esquina inferior izquierda, mirando al norte
-PIR_OESTE = ("PIR", 8, 14, 180)        # esquina inferior derecha, mirando al oeste
+PIR_ESQUINA_SE = ("PIR", 8, 14, 135)   # esquina inferior derecha, en diagonal hacia la sala (la mejor opción)
+PIR_ESQUINA_NE = ("PIR", 1, 14, 225)   # esquina superior derecha, en diagonal: no ve la ventana norte
+PIR_PARED_ESTE = ("PIR", 5, 14, 180)   # mitad de la pared este, mirando al oeste (solución intermedia)
+PIR_PARED_SUR = ("PIR", 8, 9, 90)      # pared sur, mirando al norte: solo añade 2 celdas
 MAG_VENTANA = ("MAG", 0, 6, None)      # contacto en la ventana norte
-MAG_SOLEADA = ("MAG", 7, 15, None)     # contacto en la ventana soleada
+MAG_SOLEADA = ("MAG", 7, 15, None)     # contacto en la ventana soleada (un PIR no puede vigilarla: R8)
 MAG_PUERTA = ("MAG", 5, 0, None)       # contacto en la puerta (redundancia)
+
+# Soluciones intermedias de CP-SAT, cada una mejor que la anterior (para la animación del historial)
+INTERMEDIAS = [BASE + [PIR_ESQUINA_NE], BASE + [PIR_PARED_ESTE], BASE + [PIR_ESQUINA_SE]]
 
 VARIANTES = [
     # (fichero, método, presupuesto, fotogramas del historial (el último es la solución), tiempos)
-    # 450 €: CP-SAT prefiere el PIR que protege la puerta y la ventana norte aunque cubra menos superficie.
-    ("ejemplo_estudio_40.json", "cpsat", 450,
-     [BASE + [PIR_OESTE], BASE + [PIR_NORTE]], [0.12, 0.48]),
-    ("ejemplo_estudio_40_completa.json", "cpsat", 600,
-     [BASE + [PIR_OESTE], BASE + [PIR_NORTE], BASE + [PIR_OESTE, MAG_VENTANA], BASE + [PIR_OESTE, MAG_VENTANA, MAG_SOLEADA]],
-     [0.10, 0.35, 0.71, 1.24]),
-    # El voraz va a por la cobertura por euro: elige el PIR que cubre más y deja dos accesos sin proteger.
-    ("ejemplo_estudio_40_voraz.json", "voraz", 450,
-     [BASE + [PIR_OESTE]], [0.01]),
+    # 450 €: el PIR en diagonal protege la puerta y la ventana norte; no queda dinero para el contacto de la soleada.
+    ("ejemplo_estudio_40.json", "cpsat", 450, INTERMEDIAS, [0.09, 0.31, 0.52]),
+    # 500 €: añade el contacto de la ventana soleada. Un segundo PIR daría más superficie, pero solapa y baja el objetivo.
+    ("ejemplo_estudio_40_completa.json", "cpsat", 500, INTERMEDIAS + [BASE + [PIR_ESQUINA_SE, MAG_SOLEADA]],
+     [0.08, 0.27, 0.49, 1.12]),
+    # El voraz añade en cada paso el dispositivo con más cobertura nueva por euro, y un contacto no añade superficie.
+    ("ejemplo_estudio_40_voraz.json", "voraz", 450, [BASE + [PIR_ESQUINA_SE]], [0.01]),
+    ("ejemplo_estudio_40_voraz_600.json", "voraz", 600, [BASE + [PIR_ESQUINA_SE, PIR_ESQUINA_NE, PIR_PARED_SUR]], [0.02]),
 ]
 
 # Candidatas para el barrido de Pareto: en cada presupuesto se queda la mejor que cabe.
 CANDIDATAS_PARETO = [
     BASE,
-    BASE + [PIR_NORTE],
-    BASE + [PIR_OESTE],
-    BASE + [PIR_OESTE, MAG_VENTANA],
-    BASE + [PIR_OESTE, MAG_VENTANA, MAG_SOLEADA],
-    BASE + [PIR_OESTE, MAG_VENTANA, MAG_SOLEADA, MAG_PUERTA],
-    BASE + [PIR_OESTE, PIR_NORTE, MAG_VENTANA, MAG_SOLEADA, MAG_PUERTA],
+    BASE + [PIR_ESQUINA_SE],
+    BASE + [PIR_ESQUINA_SE, MAG_SOLEADA],
+    BASE + [PIR_ESQUINA_SE, MAG_SOLEADA, MAG_VENTANA],
+    BASE + [PIR_ESQUINA_SE, MAG_SOLEADA, MAG_VENTANA, MAG_PUERTA],
+    BASE + [PIR_ESQUINA_SE, PIR_ESQUINA_NE, MAG_SOLEADA],
+    BASE + [PIR_ESQUINA_SE, PIR_ESQUINA_NE, MAG_SOLEADA, MAG_VENTANA],
 ]
 
 
@@ -104,6 +112,14 @@ def cubre(plano, disp, cat):
     return resultado
 
 
+def comprobar_r8(plano, disps, cat):
+    """Falla si algún dispositivo ve un elemento con el que es incompatible (R8: ventana soleada, radiador)."""
+    for d in disps:
+        malos = {plano[f][c] for f, c in cubre(plano, d, cat)} & set(cat[d[0]].get("incompatible_con", []))
+        if malos:
+            raise ValueError(f"{d} incumple R8: ve {sorted(malos)}")
+
+
 def protege(plano, disp, acceso, cat):
     """Un contacto (modelo 'puntual') protege el acceso en el que está; un sector, si cubre alguna de sus celdas."""
     celdas = {(x["fila"], x["columna"]) for x in acceso["celdas"]}
@@ -137,6 +153,7 @@ def construir(ctx, metodo, presupuesto, fotogramas, tiempos):
     restr, esc, plano, cat, pesos, accs = ctx
     historial = []
     for disps, t in zip(fotogramas, tiempos):
+        comprobar_r8(plano, disps, cat)
         _, coste, pct, obj, _ = evaluar(plano, disps, cat, pesos, accs)
         historial.append({"t_s": t, "objetivo": obj, "coste_eur": coste, "cobertura_pct": pct, "dispositivos": a_dict(disps)})
 

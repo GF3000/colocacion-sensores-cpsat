@@ -12,6 +12,8 @@ historial) está descrito en docs/arquitectura.md, sección "Rol 2".
 """
 import streamlit as st
 
+from visor.plano2d import CONFIG_PNG, figura_plano
+
 BACKEND = "simulado"  # "simulado" | "real"
 
 if BACKEND == "simulado":
@@ -38,7 +40,9 @@ c2.metric("Coste", f"{m['coste_eur']:.2f} €")
 c3.metric("Cobertura", f"{m['cobertura_pct']:.1f} %")
 c4.metric("Tiempo", f"{m['tiempo_s']:.2f} s")
 
-# TODO (RF-F1, RF-F2): dibujar el plano (carga.cargar_plano(sol["plano"])), los dispositivos y sol["cobertura"].
+# RF-F1, RF-F2, RF-F5: plano 2D (el PNG se descarga con el botón de la cámara)
+st.plotly_chart(figura_plano(sol), use_container_width=True, config=CONFIG_PNG, theme=None)
+
 # TODO (RF-F6, RF-F7): pestaña 3D con Plotly y animación a partir de sol["historial"].
 
 if sol["explicacion"]:

@@ -8,7 +8,7 @@ def test_escenarios():
     assert "estudio_40" in simulado.escenarios()
 
 
-@pytest.mark.parametrize("presupuesto,estado", [(300, "RELAJADO"), (450, "RELAJADO"), (600, "OPTIMAL"), (1000, "OPTIMAL")])
+@pytest.mark.parametrize("presupuesto,estado", [(300, "RELAJADO"), (450, "RELAJADO"), (500, "OPTIMAL"), (1000, "OPTIMAL")])
 def test_resolver_elige_por_presupuesto(presupuesto, estado):
     sol = simulado.resolver("estudio_40", presupuesto, "cpsat")
     carga.validar(sol, "solucion.schema.json")
@@ -22,11 +22,17 @@ def test_resolver_devuelve_copia():
     assert simulado.resolver("estudio_40", 450)["estado"] != "tocado"
 
 
-def test_cpsat_no_peor_que_voraz():
-    cp = simulado.resolver("estudio_40", 450, "cpsat")
-    vz = simulado.resolver("estudio_40", 450, "voraz")
+@pytest.mark.parametrize("presupuesto", [450, 600])
+def test_cpsat_no_peor_que_voraz(presupuesto):
+    cp = simulado.resolver("estudio_40", presupuesto, "cpsat")
+    vz = simulado.resolver("estudio_40", presupuesto, "voraz")
     assert vz["historial"] == []
     assert cp["metricas"]["objetivo"] >= vz["metricas"]["objetivo"]
+
+
+def test_pir_en_diagonal():
+    pirs = [d for d in simulado.resolver("estudio_40", 450)["dispositivos"] if d["id_tipo"] == "PIR"]
+    assert pirs and all(d["orientacion_deg"] % 90 == 45 for d in pirs)
 
 
 def test_historial_mejora():

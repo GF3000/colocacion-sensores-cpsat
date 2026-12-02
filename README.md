@@ -17,9 +17,12 @@ Los dos roles **solo comparten el contrato** [`datos/solucion.schema.json`](dato
 
 El frontend puede trabajar ya, sin modelo, con el **backend simulado** [`sensores/simulado.py`](sensores/simulado.py). Este backend devuelve soluciones de ejemplo fijas de `soluciones/`, que son ilustrativas y están hechas a mano:
 
-- `ejemplo_estudio_40.json`: CP-SAT con 450 €. Queda RELAJADO, con un acceso sin proteger, y tiene historial.
-- `ejemplo_estudio_40_completa.json`: CP-SAT con 600 €. Sale OPTIMAL y tiene historial de 4 fotogramas.
-- `ejemplo_estudio_40_voraz.json`: voraz con 450 €. Es peor que CP-SAT con el mismo presupuesto.
+- `ejemplo_estudio_40.json`: CP-SAT con 450 €. Queda RELAJADO, con la ventana soleada sin proteger, y tiene historial.
+- `ejemplo_estudio_40_completa.json`: CP-SAT con 500 €. Sale OPTIMAL y tiene historial de 4 fotogramas.
+- `ejemplo_estudio_40_voraz.json`: voraz con 450 €. Con tan poco dinero coincide con CP-SAT.
+- `ejemplo_estudio_40_voraz_600.json`: voraz con 600 €. Cubre más superficie que CP-SAT, pero gasta en PIR y deja la ventana soleada sin proteger.
+
+Los PIR de los ejemplos van en diagonal desde las esquinas, como los coloca un instalador.
 - `pareto_estudio_40.csv`: barrido de presupuesto.
 
 El día de la integración, en `app.py` se cambia `BACKEND = "simulado"` por `"real"`.
