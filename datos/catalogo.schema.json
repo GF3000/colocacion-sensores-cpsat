@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "catalogo.schema.json",
+  "title": "Catálogo de dispositivos de seguridad para el COP de colocación de sensores",
+  "description": "Plantilla de un catálogo de dispositivos. Unidades del SI en el nombre de cada campo (_m, _deg, _eur, _anos, _db). Vocabulario de grado y clase ambiental según EN 50131-1.",
+  "type": "object",
+  "required": ["version", "fabricante", "fecha_consulta", "dispositivos"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "type": "string" },
+    "fabricante": { "type": "string" },
+    "fecha_consulta": { "type": "string", "format": "date" },
+    "notas": { "type": "array", "items": { "type": "string" } },
+    "dispositivos": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/dispositivo" }
+    }
+  },
+  "$defs": {
+    "dispositivo": {
+      "type": "object",
+      "required": ["id", "nombre_comercial", "rol", "montaje", "cobertura", "protege", "orientable", "rf", "en50131", "coste", "fuente_ficha"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Z][A-Z_]*$", "description": "Identificador corto usado como índice k en el modelo." },
+        "nombre_comercial": { "type": "string" },
+        "rol": {
+          "enum": ["contacto_apertura", "contacto_apertura_impacto", "rotura_cristal", "cortina", "volumetrico", "volumetrico_foto", "central", "sirena"]
+        },
+        "montaje": {
+          "enum": ["en_hueco", "pared", "cualquiera"],
+          "description": "en_hueco: en la celda de la puerta o ventana; pared: celda libre adyacente a un muro; cualquiera: cualquier celda libre."
+        },
+        "cobertura": { "$ref": "#/$defs/cobertura" },
+        "protege": {
+          "type": "array",
+          "items": { "enum": ["puerta", "ventana", "interior"] },
+          "uniqueItems": true,
+          "description": "Tipos de celda que el dispositivo puede proteger."
+        },
+        "orientable": { "type": "boolean", "description": "Si true, el modelo decide una orientación φ del conjunto de orientaciones permitidas." },
+        "rf": {
+          "type": "object",
+          "required": ["alcance_campo_abierto_m"],
+          "additionalProperties": false,
+          "properties": {
+            "alcance_campo_abierto_m": { "type": ["number", "null"], "minimum": 0 },
+            "protocolo": { "type": "string" }
+          }
+        },
+        "en50131": {
+          "type": "object",
+          "required": ["grado"],
+          "additionalProperties": false,
+          "properties": {
+            "grado": { "type": "integer", "minimum": 1, "maximum": 4 },
+            "clase_ambiental": { "type": ["string", "null"], "enum": ["I", "II", "III", "IV", null] }
+          }
+        },
+        "inmunidad_mascotas": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "peso_max_kg": { "type": ["number", "null"] },
+            "altura_max_m": { "type": ["number", "null"] },
+            "nota": { "type": "string" }
+          }
+        },
+        "altura_instalacion_m": { "type": ["number", "null"], "minimum": 0 },
+        "bateria_anos": { "type": ["number", "null"], "minimum": 0 },
+        "volumen_db": { "type": ["number", "null"] },
+        "max_dispositivos": { "type": ["integer", "null"] },
+        "coste": { "$ref": "#/$defs/coste" },
+        "incompatible_con": {
+          "type": "array",
+          "items": { "enum": ["ventana_soleada", "radiador"] },
+          "uniqueItems": true,
+          "description": "Elementos hacia los que el campo de detección no puede apuntar (restricción de falsas alarmas)."
+        },
+        "notas": { "type": "array", "items": { "type": "string" } },
+        "fuente_ficha": { "type": "string", "format": "uri" }
+      }
+    },
+    "cobertura": {
+      "type": "object",
+      "required": ["modelo"],
+      "additionalProperties": false,
+      "properties": {
+        "modelo": {
+          "enum": ["ninguna", "puntual", "sector", "rayo", "sector_acustico"],
+          "description": "ninguna: no detecta (central, sirena); puntual: solo su propio hueco; sector: abanico con línea de visión; rayo: cortina estrecha; sector_acustico: abanico acústico en la misma sala."
+        },
+        "alcance_m": { "type": ["number", "null"], "minimum": 0 },
+        "alcance_min_m": { "type": ["number", "null"], "minimum": 0 },
+        "apertura_h_deg": { "type": ["number", "null"], "minimum": 0, "maximum": 360 },
+        "apertura_v_deg": { "type": ["number", "null"], "minimum": 0, "maximum": 360 },
+        "atraviesa_muros": { "type": "boolean" }
+      }
+    },
+    "coste": {
+      "type": "object",
+      "required": ["eur", "tipo"],
+      "additionalProperties": false,
+      "properties": {
+        "eur": { "type": "number", "minimum": 0 },
+        "tipo": { "enum": ["precio_minorista", "estimacion"] },
+        "fuente": { "type": ["string", "null"] },
+        "nota": { "type": "string" }
+      }
+    }
+  }
+}

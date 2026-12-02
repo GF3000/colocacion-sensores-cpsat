@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "restricciones.schema.json",
+  "title": "Parámetros del modelo y restricciones del COP de colocación de sensores",
+  "type": "object",
+  "required": ["version", "catalogo", "discretizacion", "codigos_celda", "restricciones_duras", "objetivo", "escenarios"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "type": "string" },
+    "catalogo": { "type": "string", "description": "Ruta del catálogo de dispositivos." },
+    "notas": { "type": "array", "items": { "type": "string" } },
+    "discretizacion": {
+      "type": "object",
+      "required": ["tamano_celda_m", "orientaciones_deg", "distancia"],
+      "additionalProperties": false,
+      "properties": {
+        "tamano_celda_m": { "type": "number", "exclusiveMinimum": 0 },
+        "orientaciones_deg": { "type": "array", "items": { "type": "number", "minimum": 0, "exclusiveMaximum": 360 }, "minItems": 1, "uniqueItems": true },
+        "distancia": { "enum": ["euclidea", "manhattan"] },
+        "algoritmo_linea_vision": { "type": "string" }
+      }
+    },
+    "codigos_celda": {
+      "type": "object",
+      "description": "Símbolo de un carácter usado en los planos -> tipo de celda.",
+      "patternProperties": {
+        "^.$": { "enum": ["muro", "libre", "puerta", "ventana", "ventana_soleada", "radiador"] }
+      },
+      "additionalProperties": false
+    },
+    "restricciones_duras": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "nombre", "activa", "descripcion"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^R[0-9]+$" },
+          "nombre": { "type": "string" },
+          "activa": { "type": "boolean" },
+          "descripcion": { "type": "string" },
+          "parametros": { "type": "object" }
+        }
+      }
+    },
+    "objetivo": {
+      "type": "object",
+      "required": ["sentido", "pesos"],
+      "additionalProperties": false,
+      "properties": {
+        "sentido": { "enum": ["maximizar", "minimizar"] },
+        "expresion": { "type": "string" },
+        "pesos": {
+          "type": "object",
+          "additionalProperties": { "type": "integer" },
+          "description": "Pesos enteros (CP-SAT solo admite coeficientes enteros)."
+        }
+      }
+    },
+    "escenarios": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "superficie_m2", "presupuesto_eur"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "descripcion": { "type": "string" },
+          "superficie_m2": { "type": "number" },
+          "grid_celdas": { "type": "array", "items": { "type": "integer" }, "minItems": 2, "maxItems": 2 },
+          "plano": { "type": ["string", "null"] },
+          "presupuesto_eur": { "type": "number", "minimum": 0 },
+          "inventario_max": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } }
+        }
+      }
+    },
+    "analisis_sensibilidad": { "type": "object" }
+  }
+}

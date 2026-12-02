@@ -1,0 +1,354 @@
+{
+ "version": "1",
+ "escenario": "estudio_40",
+ "metodo": "cpsat",
+ "plano": "planos/estudio_40.txt",
+ "ilustrativo": true,
+ "parametros": {
+  "presupuesto_eur": 450,
+  "alcance_interior_m": 15,
+  "pesos": {
+   "w_cobertura": 10,
+   "w_redundancia": 20,
+   "w_coste": 1,
+   "w_solape": 2
+  },
+  "restricciones_activas": [
+   "R1",
+   "R2",
+   "R3",
+   "R4",
+   "R5",
+   "R6",
+   "R7",
+   "R8"
+  ]
+ },
+ "estado": "RELAJADO",
+ "dispositivos": [
+  {
+   "id_tipo": "PAN",
+   "fila": 1,
+   "columna": 1,
+   "orientacion_deg": null
+  },
+  {
+   "id_tipo": "SIR",
+   "fila": 1,
+   "columna": 8,
+   "orientacion_deg": null
+  },
+  {
+   "id_tipo": "PIR",
+   "fila": 8,
+   "columna": 14,
+   "orientacion_deg": 180
+  }
+ ],
+ "cobertura": [
+  [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ ],
+ "accesos": [
+  {
+   "id": "ventana_1",
+   "tipo": "ventana",
+   "celdas": [
+    {
+     "fila": 0,
+     "columna": 6
+    },
+    {
+     "fila": 0,
+     "columna": 7
+    }
+   ],
+   "protegido_por": []
+  },
+  {
+   "id": "puerta_2",
+   "tipo": "puerta",
+   "celdas": [
+    {
+     "fila": 5,
+     "columna": 0
+    },
+    {
+     "fila": 6,
+     "columna": 0
+    }
+   ],
+   "protegido_por": [
+    2
+   ]
+  },
+  {
+   "id": "ventana_soleada_3",
+   "tipo": "ventana_soleada",
+   "celdas": [
+    {
+     "fila": 7,
+     "columna": 15
+    },
+    {
+     "fila": 8,
+     "columna": 15
+    }
+   ],
+   "protegido_por": []
+  }
+ ],
+ "metricas": {
+  "coste_eur": 426.7,
+  "cobertura_pct": 68.5,
+  "objetivo": 353.3,
+  "cota_objetivo": null,
+  "tiempo_s": 0.48,
+  "ramas": null,
+  "conflictos": null
+ },
+ "explicacion": [
+  {
+   "acceso": "ventana_1",
+   "restriccion": "R8",
+   "motivo": "Con el presupuesto restante (23.30 €) no cabe ningún dispositivo que lo proteja; el más barato es MAG (35.00 €)."
+  },
+  {
+   "acceso": "ventana_soleada_3",
+   "restriccion": "R8",
+   "motivo": "Con el presupuesto restante (23.30 €) no cabe ningún dispositivo que lo proteja; el más barato es MAG (35.00 €)."
+  }
+ ],
+ "historial": [
+  {
+   "t_s": 0.12,
+   "objetivo": -106.7,
+   "coste_eur": 426.7,
+   "cobertura_pct": 25.2,
+   "dispositivos": [
+    {
+     "id_tipo": "PAN",
+     "fila": 1,
+     "columna": 1,
+     "orientacion_deg": null
+    },
+    {
+     "id_tipo": "SIR",
+     "fila": 1,
+     "columna": 8,
+     "orientacion_deg": null
+    },
+    {
+     "id_tipo": "PIR",
+     "fila": 8,
+     "columna": 1,
+     "orientacion_deg": 90
+    }
+   ]
+  },
+  {
+   "t_s": 0.48,
+   "objetivo": 353.3,
+   "coste_eur": 426.7,
+   "cobertura_pct": 68.5,
+   "dispositivos": [
+    {
+     "id_tipo": "PAN",
+     "fila": 1,
+     "columna": 1,
+     "orientacion_deg": null
+    },
+    {
+     "id_tipo": "SIR",
+     "fila": 1,
+     "columna": 8,
+     "orientacion_deg": null
+    },
+    {
+     "id_tipo": "PIR",
+     "fila": 8,
+     "columna": 14,
+     "orientacion_deg": 180
+    }
+   ]
+  }
+ ]
+}

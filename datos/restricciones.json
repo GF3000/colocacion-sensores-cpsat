@@ -1,0 +1,124 @@
+{
+  "version": "1.0",
+  "catalogo": "catalogo_ajax.json",
+  "notas": [
+    "Las cifras de los dispositivos salen de catalogo_ajax.json. Aquí solo hay parámetros del modelo: los marcados como SUPUESTO son decisiones de diseño que se justifican en la memoria y se revisan en el análisis de sensibilidad.",
+    "CP-SAT trabaja con enteros: las distancias se pasan a celdas y los pesos son enteros."
+  ],
+  "discretizacion": {
+    "tamano_celda_m": 0.5,
+    "orientaciones_deg": [0, 45, 90, 135, 180, 225, 270, 315],
+    "distancia": "euclidea",
+    "algoritmo_linea_vision": "Bresenham entre el centro de la celda del sensor y el de la celda objetivo. Se precalcula fuera del solver como matriz estática de cobertura cov[(i,j,k,φ)] -> conjunto de celdas."
+  },
+  "codigos_celda": {
+    "#": "muro",
+    ".": "libre",
+    "P": "puerta",
+    "V": "ventana",
+    "S": "ventana_soleada",
+    "R": "radiador"
+  },
+  "restricciones_duras": [
+    {
+      "id": "R1",
+      "nombre": "Dominio de instalación",
+      "activa": true,
+      "descripcion": "Ningún dispositivo en celdas de muro ni de radiador. Los dispositivos con montaje 'en_hueco' (MAG, MAG_PLUS) solo en celdas de puerta o ventana; los de montaje 'pared' solo en celdas libres adyacentes (4-vecindad) a un muro; los de montaje 'cualquiera' en cualquier celda libre."
+    },
+    {
+      "id": "R2",
+      "nombre": "Unicidad física y central única",
+      "activa": true,
+      "descripcion": "Como mucho un dispositivo (con una orientación) por celda. Exactamente un PAN y al menos un SIR.",
+      "parametros": { "num_centrales": 1, "min_sirenas": 1 }
+    },
+    {
+      "id": "R3",
+      "nombre": "Cobertura reificada",
+      "activa": true,
+      "descripcion": "c[i,j] = 1 si y solo si al menos un dispositivo instalado cubre la celda (i,j) según la matriz precalculada. n[i,j] cuenta los dispositivos que la cubren (para la redundancia y el solapamiento)."
+    },
+    {
+      "id": "R4",
+      "nombre": "Cobertura perimetral estricta",
+      "activa": true,
+      "descripcion": "Toda celda de puerta queda protegida por un MAG o MAG_PLUS en la propia celda, o cubierta por un CURTAIN, PIR o CAM. Toda celda de ventana (normal o soleada) queda protegida por un MAG o MAG_PLUS, por un GLASS de la misma sala a 9 m o menos con línea de visión, o por un CURTAIN, PIR o CAM."
+    },
+    {
+      "id": "R5",
+      "nombre": "Línea de visión",
+      "activa": true,
+      "descripcion": "La cobertura de los modelos 'sector', 'rayo' y 'sector_acustico' no atraviesa celdas de muro. Se impone en la precomputación de la matriz de cobertura."
+    },
+    {
+      "id": "R6",
+      "nombre": "Conectividad RF con la central",
+      "activa": true,
+      "descripcion": "Cada dispositivo instalado está a distancia <= alcance_interior_m del PAN. Opcional: restar perdida_por_muro_m por cada muro que cruce el segmento entre el dispositivo y el PAN.",
+      "parametros": {
+        "alcance_interior_m": 15,
+        "perdida_por_muro_m": 3,
+        "usar_perdida_por_muro": false,
+        "justificacion": "SUPUESTO. Ajax da de 1.000 a 2.000 m en campo abierto, que dentro de una vivienda nunca limitaría. Se toma un alcance interior conservador para que la restricción tenga efecto y se estudia en el análisis de sensibilidad."
+      }
+    },
+    {
+      "id": "R7",
+      "nombre": "Incompatibilidad térmica (falsas alarmas)",
+      "activa": true,
+      "descripcion": "Ningún dispositivo con 'ventana_soleada' o 'radiador' en incompatible_con (PIR, CAM, CURTAIN) puede tener una celda de ese tipo dentro de su campo de detección."
+    },
+    {
+      "id": "R8",
+      "nombre": "Presupuesto e inventario",
+      "activa": true,
+      "descripcion": "La suma de coste.eur de los dispositivos instalados no supera el presupuesto del escenario, y el número de unidades de cada tipo no supera inventario_max."
+    }
+  ],
+  "objetivo": {
+    "sentido": "maximizar",
+    "expresion": "w_cobertura·Σ c[i,j] (celdas libres) + w_redundancia·Σ min(n[a],2) (accesos) − w_coste·Σ coste − w_solape·Σ max(n[i,j]−1, 0)",
+    "pesos": {
+      "w_cobertura": 10,
+      "w_redundancia": 20,
+      "w_coste": 1,
+      "w_solape": 2
+    }
+  },
+  "escenarios": [
+    {
+      "id": "estudio_40",
+      "descripcion": "Estudio diáfano: una estancia, 1 puerta y 2 ventanas (1 soleada), 1 radiador.",
+      "superficie_m2": 40,
+      "grid_celdas": [16, 10],
+      "plano": "planos/estudio_40.txt",
+      "presupuesto_eur": 450,
+      "inventario_max": { "MAG": 4, "MAG_PLUS": 2, "GLASS": 2, "CURTAIN": 2, "PIR": 2, "CAM": 1, "PAN": 1, "SIR": 1 }
+    },
+    {
+      "id": "piso_90",
+      "descripcion": "Piso estándar: pasillo, salón, cocina, 2 dormitorios y baño; 1 puerta y unas 6 ventanas.",
+      "superficie_m2": 90,
+      "grid_celdas": [24, 15],
+      "plano": null,
+      "presupuesto_eur": 800,
+      "inventario_max": { "MAG": 8, "MAG_PLUS": 4, "GLASS": 4, "CURTAIN": 4, "PIR": 4, "CAM": 2, "PAN": 1, "SIR": 2 }
+    },
+    {
+      "id": "chalet_200",
+      "descripcion": "Chalet de una planta con zona exterior (simplificación de dos plantas): 2 puertas y unas 12 ventanas.",
+      "superficie_m2": 200,
+      "grid_celdas": [40, 20],
+      "plano": null,
+      "presupuesto_eur": 1400,
+      "inventario_max": { "MAG": 14, "MAG_PLUS": 6, "GLASS": 6, "CURTAIN": 6, "PIR": 8, "CAM": 3, "PAN": 1, "SIR": 3 }
+    }
+  ],
+  "analisis_sensibilidad": {
+    "presupuesto_eur": "barrido de 300 a 1.800 en pasos de 100 -> frontera de Pareto coste-cobertura",
+    "R6.alcance_interior_m": [10, 15, 20, 30],
+    "PIR.alcance_m": [8, 10, 12],
+    "tamano_celda_m": [0.5, 1.0]
+  }
+}

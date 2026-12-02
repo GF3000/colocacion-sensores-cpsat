@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "solucion.schema.json",
+  "title": "Contrato backend → frontend: solución del COP de colocación de sensores",
+  "description": "El backend escribe este fichero y el frontend solo lo lee. Coordenadas: fila crece hacia abajo, columna hacia la derecha, ambas desde 0. orientacion_deg: 0 = este (+columna), 90 = norte (−fila), sentido antihorario. Cualquier cambio se acuerda entre los dos roles.",
+  "type": "object",
+  "required": ["version", "escenario", "metodo", "plano", "parametros", "estado", "dispositivos", "cobertura", "accesos", "metricas", "explicacion", "historial"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": "1" },
+    "escenario": { "type": "string" },
+    "metodo": { "enum": ["cpsat", "voraz"] },
+    "plano": { "type": "string", "description": "Ruta del plano usado, relativa a la raíz del repositorio." },
+    "ilustrativo": { "type": "boolean", "description": "true solo en soluciones de ejemplo hechas a mano, no generadas por el solver." },
+    "parametros": {
+      "type": "object",
+      "required": ["presupuesto_eur", "alcance_interior_m", "pesos", "restricciones_activas"],
+      "additionalProperties": true,
+      "properties": {
+        "presupuesto_eur": { "type": "number", "minimum": 0 },
+        "alcance_interior_m": { "type": "number", "minimum": 0 },
+        "pesos": { "type": "object", "additionalProperties": { "type": "integer" } },
+        "restricciones_activas": { "type": "array", "items": { "type": "string", "pattern": "^R[0-9]+$" }, "uniqueItems": true },
+        "max_time_in_seconds": { "type": "number", "exclusiveMinimum": 0 },
+        "random_seed": { "type": "integer" }
+      }
+    },
+    "estado": {
+      "enum": ["OPTIMAL", "FEASIBLE", "INFEASIBLE", "RELAJADO"],
+      "description": "RELAJADO = el modelo estricto no tenía solución y se resolvió con R4 como restricción blanda (ver explicacion)."
+    },
+    "dispositivos": { "type": "array", "items": { "$ref": "#/$defs/dispositivo" } },
+    "cobertura": {
+      "type": "array",
+      "description": "Matriz filas × columnas con el número de dispositivos que cubren cada celda (0 = sin cubrir).",
+      "items": { "type": "array", "items": { "type": "integer", "minimum": 0 } }
+    },
+    "accesos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "tipo", "celdas", "protegido_por"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "tipo": { "enum": ["puerta", "ventana", "ventana_soleada"] },
+          "celdas": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/celda" } },
+          "protegido_por": {
+            "type": "array",
+            "items": { "type": "integer", "minimum": 0 },
+            "description": "Índices en dispositivos[] de los que protegen este acceso. Vacío = sin proteger."
+          }
+        }
+      }
+    },
+    "metricas": {
+      "type": "object",
+      "required": ["coste_eur", "cobertura_pct", "objetivo", "tiempo_s"],
+      "additionalProperties": false,
+      "properties": {
+        "coste_eur": { "type": "number", "minimum": 0 },
+        "cobertura_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "objetivo": { "type": ["number", "null"] },
+        "cota_objetivo": { "type": ["number", "null"], "description": "Mejor cota de CP-SAT (para calcular el gap)." },
+        "tiempo_s": { "type": "number", "minimum": 0 },
+        "ramas": { "type": ["integer", "null"], "minimum": 0 },
+        "conflictos": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "explicacion": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["acceso", "motivo", "restriccion"],
+        "additionalProperties": false,
+        "properties": {
+          "acceso": { "type": "string", "description": "id del acceso afectado." },
+          "motivo": { "type": "string" },
+          "restriccion": { "type": "string", "pattern": "^R[0-9]+$" }
+        }
+      }
+    },
+    "historial": {
+      "type": "array",
+      "description": "Soluciones intermedias de CP-SAT en orden de aparición (RF-B8). Vacío para el voraz.",
+      "items": {
+        "type": "object",
+        "required": ["t_s", "objetivo", "coste_eur", "cobertura_pct", "dispositivos"],
+        "additionalProperties": false,
+        "properties": {
+          "t_s": { "type": "number", "minimum": 0 },
+          "objetivo": { "type": "number" },
+          "coste_eur": { "type": "number", "minimum": 0 },
+          "cobertura_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+          "dispositivos": { "type": "array", "items": { "$ref": "#/$defs/dispositivo" } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "celda": {
+      "type": "object",
+      "required": ["fila", "columna"],
+      "additionalProperties": false,
+      "properties": {
+        "fila": { "type": "integer", "minimum": 0 },
+        "columna": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "dispositivo": {
+      "type": "object",
+      "required": ["id_tipo", "fila", "columna", "orientacion_deg"],
+      "additionalProperties": false,
+      "properties": {
+        "id_tipo": { "type": "string", "pattern": "^[A-Z][A-Z_]*$", "description": "id del catálogo (MAG, PIR, ...)." },
+        "fila": { "type": "integer", "minimum": 0 },
+        "columna": { "type": "integer", "minimum": 0 },
+        "orientacion_deg": { "type": ["number", "null"], "description": "null para dispositivos no orientables." }
+      }
+    }
+  }
+}
