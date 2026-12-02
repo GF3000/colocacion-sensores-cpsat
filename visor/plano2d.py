@@ -77,7 +77,7 @@ def figura_plano(sol: dict, plano: list[list[str]] | None = None, catalogo: dict
     # Leyenda de las celdas (trazas vacías, solo para que aparezcan en la leyenda)
     for etiqueta, color in CAPAS:
         fig.add_trace(go.Scatter(x=[None], y=[None], mode="markers", name=etiqueta, legendgroup="plano",
-                                 legendgrouptitle_text="Plano", marker=dict(symbol="square", size=14, color=color,
+                                 marker=dict(symbol="square", size=14, color=color,
                                                                             line=dict(color="#888", width=1))))
 
     # Accesos sin proteger: contorno rojo discontinuo celda a celda
@@ -107,7 +107,7 @@ def figura_plano(sol: dict, plano: list[list[str]] | None = None, catalogo: dict
                  + f"<br>{info['coste']['eur']:.2f} €" for d in ds]
         fig.add_trace(go.Scatter(
             x=[(d["columna"] + 0.5) * t for d in ds], y=[(d["fila"] + 0.5) * t for d in ds],
-            mode="markers", name=f"{id_tipo} ({len(ds)})", legendgroup="disp", legendgrouptitle_text="Dispositivos",
+            mode="markers", name=f"{id_tipo} ({len(ds)})", legendgroup="disp",
             marker=dict(symbol=simbolo, size=20, color=color, line=dict(color="white", width=2)),
             text=hover, hovertemplate="%{text}<extra></extra>",
         ))
@@ -123,13 +123,16 @@ def figura_plano(sol: dict, plano: list[list[str]] | None = None, catalogo: dict
                                arrowhead=3, arrowsize=1.2, arrowwidth=3, arrowcolor=color, text="")
 
     ancho_m, alto_m = cols * t, filas * t
-    fig.update_xaxes(range=[0, ancho_m], title="metros", automargin=True, ticks="outside", dtick=1, showgrid=False, zeroline=False, constrain="domain")
-    fig.update_yaxes(range=[alto_m, 0], title="metros", automargin=True, title_standoff=8, ticks="outside", dtick=1, showgrid=False, zeroline=False,
+    fig.update_xaxes(range=[0, ancho_m], ticksuffix=" m", automargin=True, ticks="outside", dtick=1, showgrid=False, zeroline=False, constrain="domain")
+    fig.update_yaxes(range=[alto_m, 0], ticksuffix=" m", automargin=True, ticks="outside", dtick=1, showgrid=False, zeroline=False,
                      scaleanchor="x", scaleratio=1, constrain="domain")
     fig.update_layout(
         title=titulo, font=dict(size=FUENTE_PX), plot_bgcolor="white", paper_bgcolor="white",
-        font_color="#222", margin=dict(l=10, r=10, t=50 if titulo else 10, b=10),
-        legend=dict(groupclick="toggleitem", itemsizing="constant"), height=520,
+        font_color="#222", margin=dict(l=10, r=10, t=50 if titulo else 10, b=20),
+        # Leyenda debajo del plano: así el plano conserva el ancho también en pantallas estrechas
+        legend=dict(traceorder="normal", itemsizing="constant", orientation="h",
+                    yanchor="top", y=-0.08, x=0, xanchor="left"),
+        height=640,
     )
     return fig
 

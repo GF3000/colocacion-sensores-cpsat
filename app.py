@@ -34,11 +34,12 @@ with st.sidebar:
 sol = backend.resolver(escenario, presupuesto, metodo)
 
 m = sol["metricas"]
-c1, c2, c3, c4 = st.columns(4)
-c1.metric("Estado", sol["estado"])
-c2.metric("Coste", f"{m['coste_eur']:.2f} €")
-c3.metric("Cobertura", f"{m['cobertura_pct']:.1f} %")
-c4.metric("Tiempo", f"{m['tiempo_s']:.2f} s")
+# Contenedor horizontal: las métricas pasan a la línea siguiente si no caben (no se cortan)
+with st.container(horizontal=True, gap="large"):
+    st.metric("Estado", sol["estado"], width="content")
+    st.metric("Coste", f"{m['coste_eur']:.2f} €", width="content")
+    st.metric("Cobertura", f"{m['cobertura_pct']:.1f} %", width="content")
+    st.metric("Tiempo", f"{m['tiempo_s']:.2f} s", width="content")
 
 # RF-F1, RF-F2, RF-F5: plano 2D (el PNG se descarga con el botón de la cámara)
 st.plotly_chart(figura_plano(sol), use_container_width=True, config=CONFIG_PNG, theme=None)
