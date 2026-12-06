@@ -1,0 +1,725 @@
+{
+  "experimento": "EXP02",
+  "entorno": {
+    "revision_git": "c81626ff7c1cd436f1906c22ba6065efe5d92c0f",
+    "estado_arbol_git": "",
+    "sha256_codigo": {
+      "requirements.txt": "73e3b0ffeff0c290ba4e3c5bc67b59c6342e2de14bd0dc64f05dc107235a4a91",
+      "scripts/experimentos_mvp.py": "3ae932e6fb14d9301ded3b264275382d52f0178d3c0717bf0bc9bccc5caae3dd",
+      "sensores/__init__.py": "7977fecc97ffaef4dc5da95ea1400ce82f4d5aacd2f18d7c5db4d80574ec3ce5",
+      "sensores/carga.py": "691a7d5c8110de889ee46b451f61b418bbdeb78ee6b47695e0e12fe12c73b2ba",
+      "sensores/contrato.py": "32b19efc2266623d36df0faa29f8378ff8ba8c152e463a2fa08713a1fc9a5fe3",
+      "sensores/evaluacion.py": "b280a8cf7f5ff01d71227646ed6a1ed17d33e0dfa70cf31f146816661242375d",
+      "sensores/experimentos.py": "95c33190fd22dc01e9a1f208498ed38e330e0b358a4b1d438ecdcefbd58e6114",
+      "sensores/geometria.py": "73e6c3ee1b4f0ac5537b61688cae354ae3dbb792829475be99179dcc715d5c32",
+      "sensores/instancia.py": "842d35940d49b6190843083c4db7ad2f8a691c093865bda3b8d509f781d1abf0",
+      "sensores/modelo.py": "bc86552e870371b76ddd0cdc11a17c14194af5112adb776bd8e585fae8c594dc",
+      "sensores/resolver.py": "f368c50f09fa60b9ac092a2d1d106c0db7bb298928716cf2f07a6e1fb3b33405",
+      "sensores/simulado.py": "cfb75211be84a08f4de4082ddf30c604581b897e3da55b0af743c2b6cbaaea92",
+      "sensores/voraz.py": "c577cd6bb9fd80ccf4903249422dfd94cf69a02c186a28a00912a26d3dd73ae8",
+      "datos/instancia.v2.schema.json": "737d2211338b57063deaf9f574fbbc9e0792659e0a18419ba49fbff51cda053a",
+      "datos/solucion.v2.schema.json": "ed5fb5f1847a37383d0c1beb27962043273c9cf1d8185af51725caf6d1e762f0"
+    },
+    "python": "3.11.0",
+    "dependencias": {
+      "ortools": "9.15.6755",
+      "jsonschema": "4.26.0",
+      "streamlit": "1.68.0",
+      "plotly": "7.2.0",
+      "pytest": "9.2.0"
+    },
+    "so": "Windows-10-10.0.26300-SP0",
+    "procesador": "AMD64 Family 23 Model 24 Stepping 1, AuthenticAMD",
+    "cpu_logicas": 8,
+    "memoria_bytes": 6376398848
+  },
+  "resultado": {
+    "version": "2",
+    "escenario": "estudio_40",
+    "metodo": "cpsat",
+    "procedencia": "computacional",
+    "configuracion": {
+      "version": "2",
+      "escenario": "estudio_40",
+      "plano": "planos/estudio_40.txt",
+      "catalogo": "datos/catalogo_ajax.json",
+      "aberturas": [
+        {
+          "id": "ventana_1",
+          "tipo": "ventana",
+          "clase": "exterior",
+          "celdas": [
+            [
+              0,
+              6
+            ],
+            [
+              0,
+              7
+            ]
+          ],
+          "lado": "sur"
+        },
+        {
+          "id": "puerta_2",
+          "tipo": "puerta",
+          "clase": "exterior",
+          "celdas": [
+            [
+              5,
+              0
+            ],
+            [
+              6,
+              0
+            ]
+          ],
+          "lado": "este"
+        },
+        {
+          "id": "ventana_soleada_3",
+          "tipo": "ventana_soleada",
+          "clase": "exterior",
+          "celdas": [
+            [
+              7,
+              15
+            ],
+            [
+              8,
+              15
+            ]
+          ],
+          "lado": "oeste"
+        }
+      ],
+      "recursos": {
+        "ideal_centimos": 36000,
+        "maximo_centimos": 45000,
+        "inventario": {
+          "MAG": 4,
+          "PIR": 2,
+          "PAN": 1,
+          "SIR": 1
+        }
+      },
+      "modelo": {
+        "celda_m": 0.5,
+        "unidad_m": 0.25,
+        "orientaciones_deg": [
+          0,
+          45,
+          90,
+          135,
+          180,
+          225,
+          270,
+          315
+        ],
+        "rf_m": 15,
+        "perdida_m_por_tramo": 3,
+        "distancia_minima_pir_pan_m": 1,
+        "pesos": {
+          "cobertura": 1000,
+          "interiores": 8000,
+          "coste": 2,
+          "exceso": 1
+        }
+      },
+      "resolucion": {
+        "limite_s": 30,
+        "semilla": 42,
+        "trabajadores": 1
+      },
+      "referencias": {
+        "instancia": {
+          "archivo": "datos/estudio_40.v2.json",
+          "sha256": "b90eabe3826b7d7063770720d7bfe6250b86ea12815f24d084849de9fc825299"
+        },
+        "plano": {
+          "archivo": "planos/estudio_40.txt",
+          "sha256": "2d9be461b38aead58fe504ce4d406d05471dd95d614a64c56eae196b7e774b24"
+        },
+        "catalogo": {
+          "archivo": "datos/catalogo_ajax.json",
+          "sha256": "0f7258bbd97c651ab556c21f919e528c65e09186a6162db104b215256746f66b"
+        }
+      },
+      "costes_centimos": {
+        "MAG": 3500,
+        "PIR": 7090,
+        "PAN": 28990,
+        "SIR": 6590
+      },
+      "capacidad_pan": 100,
+      "alcance_pir_m": 12.0,
+      "apertura_pir_deg": 88.5,
+      "absolute_gap_limit": 0,
+      "relative_gap_limit": 0,
+      "candidatos_por_tipo": {
+        "MAG": 3,
+        "PIR": 231,
+        "PAN": 111,
+        "SIR": 78
+      }
+    },
+    "plano": [
+      "######VV########",
+      "#..............#",
+      "#..............#",
+      "#.............R#",
+      "#..............#",
+      "P..............#",
+      "P..............#",
+      "#..............S",
+      "#..............S",
+      "################"
+    ],
+    "aberturas": [
+      {
+        "id": "ventana_1",
+        "tipo": "ventana",
+        "clase": "exterior",
+        "celdas": [
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            7
+          ]
+        ],
+        "lado": "sur"
+      },
+      {
+        "id": "puerta_2",
+        "tipo": "puerta",
+        "clase": "exterior",
+        "celdas": [
+          [
+            5,
+            0
+          ],
+          [
+            6,
+            0
+          ]
+        ],
+        "lado": "este"
+      },
+      {
+        "id": "ventana_soleada_3",
+        "tipo": "ventana_soleada",
+        "clase": "exterior",
+        "celdas": [
+          [
+            7,
+            15
+          ],
+          [
+            8,
+            15
+          ]
+        ],
+        "lado": "oeste"
+      }
+    ],
+    "instalacion": [
+      {
+        "id": "PAN:25:13",
+        "tipo": "PAN",
+        "u": 25,
+        "v": 13,
+        "orientacion_deg": null,
+        "abertura": null,
+        "soportes": []
+      },
+      {
+        "id": "MAG:2:12:puerta_2",
+        "tipo": "MAG",
+        "u": 2,
+        "v": 12,
+        "orientacion_deg": null,
+        "abertura": "puerta_2",
+        "soportes": [
+          [
+            5,
+            0
+          ],
+          [
+            6,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "MAG:30:16:ventana_soleada_3",
+        "tipo": "MAG",
+        "u": 30,
+        "v": 16,
+        "orientacion_deg": null,
+        "abertura": "ventana_soleada_3",
+        "soportes": [
+          [
+            7,
+            15
+          ],
+          [
+            8,
+            15
+          ]
+        ]
+      },
+      {
+        "id": "SIR:30:18",
+        "tipo": "SIR",
+        "u": 30,
+        "v": 18,
+        "orientacion_deg": null,
+        "abertura": null,
+        "soportes": [
+          [
+            9,
+            14
+          ]
+        ]
+      }
+    ],
+    "evaluacion": {
+      "C": 0,
+      "R": 0,
+      "S": 0,
+      "X": 0,
+      "P_ext": 2,
+      "P_int": 0,
+      "U_ext": 1,
+      "total_ext": 3,
+      "total_int": 0,
+      "porcentaje_ext": 66.66666666666667,
+      "porcentaje_int": null,
+      "objetivos": 112,
+      "superficie_m2": 0.0,
+      "cobertura_pct": 0.0,
+      "K": 42580,
+      "E": 6580,
+      "margen_centimos": 2420,
+      "F": -91740,
+      "contribuciones_objetivo": {
+        "cobertura": 0,
+        "interiores": 0,
+        "coste": -85160,
+        "exceso": -6580
+      },
+      "n": [
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        [
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        [
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        [
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        [
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        [
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        [
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        [
+          null,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "pir": {},
+      "proteccion": {
+        "ventana_1": null,
+        "puerta_2": "MAG:2:12:puerta_2",
+        "ventana_soleada_3": "MAG:30:16:ventana_soleada_3"
+      },
+      "exteriores_desprotegidas": [
+        "ventana_1"
+      ],
+      "enlaces_rf": [
+        {
+          "pan_id": "PAN:25:13",
+          "dispositivo_id": "MAG:2:12:puerta_2",
+          "distancia_m": 5.755432216610669,
+          "tramos_muro": 0,
+          "distancia_efectiva_m": 5.755432216610669,
+          "compatible": true
+        },
+        {
+          "pan_id": "PAN:25:13",
+          "dispositivo_id": "MAG:30:16:ventana_soleada_3",
+          "distancia_m": 1.4577379737113252,
+          "tramos_muro": 0,
+          "distancia_efectiva_m": 1.4577379737113252,
+          "compatible": true
+        },
+        {
+          "pan_id": "PAN:25:13",
+          "dispositivo_id": "SIR:30:18",
+          "distancia_m": 1.7677669529663689,
+          "tramos_muro": 0,
+          "distancia_efectiva_m": 1.7677669529663689,
+          "compatible": true
+        }
+      ],
+      "inventario": {
+        "MAG": {
+          "usado": 2,
+          "disponible": 4
+        },
+        "PIR": {
+          "usado": 0,
+          "disponible": 2
+        },
+        "PAN": {
+          "usado": 1,
+          "disponible": 1
+        },
+        "SIR": {
+          "usado": 1,
+          "disponible": 1
+        }
+      },
+      "capacidad_pan": 100
+    },
+    "validacion": {
+      "validez": "valida",
+      "consistencia": "consistente"
+    },
+    "resolucion": {
+      "resultado": "instalacion_disponible",
+      "modalidad": "flexible",
+      "publicada": "E3",
+      "infactibilidad_estricta": true,
+      "infactibilidad_flexible": false,
+      "garantias": {
+        "factibilidad": true,
+        "optimo_estricto": false,
+        "optimo_primario": true,
+        "optimo_secundario": true,
+        "optimo_lexicografico": true
+      },
+      "tiempos_s": {
+        "preparacion": 1.5929999999934807,
+        "resolucion": 0.7040000000270084,
+        "validacion_final": 0.030999999959021807,
+        "total": 2.327999999979511
+      },
+      "etapas": [
+        {
+          "etapa": "E1",
+          "criterio": "F",
+          "sentido": "maximizar",
+          "estado": "INFEASIBLE",
+          "motivo_no_ejecutada": null,
+          "valor": null,
+          "cota": null,
+          "gap_abs": null,
+          "gap_pct": null,
+          "tiempo_solver_s": 0.06353070000000001,
+          "limite_solver_s": 29.84299999999348,
+          "validez": null,
+          "consistencia": null,
+          "seleccion": null,
+          "incumbente": null,
+          "alcance_fallo": null,
+          "incidencias": []
+        },
+        {
+          "etapa": "E2",
+          "criterio": "U_ext",
+          "sentido": "minimizar",
+          "estado": "OPTIMAL",
+          "motivo_no_ejecutada": null,
+          "valor": 1,
+          "cota": 1.0,
+          "gap_abs": 0.0,
+          "gap_pct": 0.0,
+          "tiempo_solver_s": 0.1278514,
+          "limite_solver_s": 29.64000000001397,
+          "validez": "valida",
+          "consistencia": "consistente",
+          "seleccion": "superada",
+          "incumbente": {
+            "F": -91740,
+            "U_ext": 1
+          },
+          "alcance_fallo": null,
+          "incidencias": []
+        },
+        {
+          "etapa": "E3",
+          "criterio": "F",
+          "sentido": "maximizar",
+          "estado": "OPTIMAL",
+          "motivo_no_ejecutada": null,
+          "valor": -91740,
+          "cota": -91740.0,
+          "gap_abs": 0.0,
+          "gap_pct": 0.0,
+          "tiempo_solver_s": 0.0695771,
+          "limite_solver_s": 29.375,
+          "validez": "valida",
+          "consistencia": "consistente",
+          "seleccion": "publicada",
+          "incumbente": {
+            "F": -91740,
+            "U_ext": 1
+          },
+          "alcance_fallo": null,
+          "incidencias": []
+        }
+      ]
+    },
+    "explicacion": {
+      "resumen": "Instalación evaluada. Solo la protección exterior puede flexibilizarse.",
+      "diagnosticos": [
+        {
+          "codigo": "COSTE_MINIMO_ESTRICTO",
+          "categoria": "causa_suficiente",
+          "mensaje": "La cota inferior de coste supera el máximo",
+          "evidencia": {
+            "modalidad": "estricta",
+            "cota": 46080,
+            "maximo": 45000
+          }
+        },
+        {
+          "codigo": "DESCARTES_TERMICOS",
+          "categoria": "factor_limitante",
+          "mensaje": "Candidatos PIR descartados por la regla térmica",
+          "evidencia": 153
+        }
+      ],
+      "exteriores_desprotegidas": [
+        "ventana_1"
+      ],
+      "dispositivos": {
+        "PAN:25:13": {
+          "rol": "Central de la red",
+          "coste_centimos": 28990,
+          "abertura": null,
+          "enlace_rf": null,
+          "perifericos": 3,
+          "capacidad": 100,
+          "cobertura": null
+        },
+        "MAG:2:12:puerta_2": {
+          "rol": "Protección directa por contacto",
+          "coste_centimos": 3500,
+          "abertura": "puerta_2",
+          "enlace_rf": {
+            "pan_id": "PAN:25:13",
+            "dispositivo_id": "MAG:2:12:puerta_2",
+            "distancia_m": 5.755432216610669,
+            "tramos_muro": 0,
+            "distancia_efectiva_m": 5.755432216610669,
+            "compatible": true
+          },
+          "perifericos": null,
+          "capacidad": null,
+          "cobertura": null
+        },
+        "MAG:30:16:ventana_soleada_3": {
+          "rol": "Protección directa por contacto",
+          "coste_centimos": 3500,
+          "abertura": "ventana_soleada_3",
+          "enlace_rf": {
+            "pan_id": "PAN:25:13",
+            "dispositivo_id": "MAG:30:16:ventana_soleada_3",
+            "distancia_m": 1.4577379737113252,
+            "tramos_muro": 0,
+            "distancia_efectiva_m": 1.4577379737113252,
+            "compatible": true
+          },
+          "perifericos": null,
+          "capacidad": null,
+          "cobertura": null
+        },
+        "SIR:30:18": {
+          "rol": "Señalización",
+          "coste_centimos": 6590,
+          "abertura": null,
+          "enlace_rf": {
+            "pan_id": "PAN:25:13",
+            "dispositivo_id": "SIR:30:18",
+            "distancia_m": 1.7677669529663689,
+            "tramos_muro": 0,
+            "distancia_efectiva_m": 1.7677669529663689,
+            "compatible": true
+          },
+          "perifericos": null,
+          "capacidad": null,
+          "cobertura": null
+        }
+      }
+    },
+    "incidencias": []
+  }
+}
