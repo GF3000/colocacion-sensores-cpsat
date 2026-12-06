@@ -1,69 +1,43 @@
-# Colocación óptima de sensores de seguridad con CP-SAT
+# Colocación de sensores con CP-SAT
 
-Proyecto en grupo de **A14 Modelos de razonamiento** (Máster Universitario en Inteligencia Artificial, UPM, 2026-27).
+Proyecto de Modelos de Razonamiento, Máster en Inteligencia Artificial de la UPM.
 
-Dado el plano de una vivienda y el catálogo de un kit de alarma, el sistema decide **dónde colocar y cómo orientar cada dispositivo**. Tiene que proteger todas las puertas y ventanas sin pasarse del presupuesto ni violar restricciones físicas: línea de visión, alcance de radio y falsas alarmas. Es un problema de optimización con restricciones (COP) resuelto con [CP-SAT de Google OR-Tools](https://developers.google.com/optimization/cp/cp_solver), y se visualiza con una app de Streamlit con vista 3D en Plotly.
+El MVP resuelve el escenario **estudio_40** con MAG, PIR, PAN y SIR. Usa aberturas físicas, posiciones en unidades de 0,25 m y una cuadrícula de cobertura de 0,5 m. La interfaz abre una resolución real de CP-SAT. El selector «Archivo ilustrativo» conserva la demostración histórica de ejemplos prefijados.
 
-**Presentación: 9-dic-2026.** Arquitectura, requisitos y calendario completos en [`docs/arquitectura.md`](docs/arquitectura.md).
+El prototipo modela restricciones de colocación. La cobertura, la propagación RF y las reglas térmicas son abstracciones del proyecto. Las garantías declaradas se refieren exclusivamente al modelo y a la configuración registrados.
 
-## Dos roles en paralelo
+## Preparación
 
-| Rol | Trabaja en | Entrega |
-| --- | --- | --- |
-| **Backend** (modelo razonador) | `sensores/` | `solucion.json` válidas para los 3 escenarios, voraz de referencia, barridos de Pareto |
-| **Frontend** (visualización y presentación) | `app.py` | App de Streamlit (2D, comparación, Pareto, 3D y animación), diapositivas y vídeo de respaldo |
+Desde la raíz del repositorio, con Python 3.11 o superior.
 
-Los dos roles **solo comparten el contrato** [`datos/solucion.schema.json`](datos/solucion.schema.json) y una interfaz de tres funciones: `escenarios()`, `resolver(escenario, presupuesto_eur, metodo)` y `pareto(escenario)`.
+**Windows PowerShell**
 
-El frontend puede trabajar ya, sin modelo, con el **backend simulado** [`sensores/simulado.py`](sensores/simulado.py). Este backend devuelve soluciones de ejemplo fijas de `soluciones/`, que son ilustrativas y están hechas a mano:
+    py -3.11 -m venv .venv
+    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+    .\.venv\Scripts\python.exe -m pytest -q
+    .\.venv\Scripts\python.exe -m streamlit run app.py
 
-- `ejemplo_estudio_40.json`: CP-SAT con 450 €. Queda RELAJADO, con la ventana soleada sin proteger, y tiene historial.
-- `ejemplo_estudio_40_completa.json`: CP-SAT con 500 €. Sale OPTIMAL y tiene historial de 4 fotogramas.
-- `ejemplo_estudio_40_voraz.json`: voraz con 450 €. Con tan poco dinero coincide con CP-SAT.
-- `ejemplo_estudio_40_voraz_600.json`: voraz con 600 €. Cubre más superficie que CP-SAT, pero gasta en PIR y deja la ventana soleada sin proteger.
+**WSL**
 
-Los PIR de los ejemplos van en diagonal desde las esquinas, como los coloca un instalador.
-- `pareto_estudio_40.csv`: barrido de presupuesto.
+    python3.11 -m venv .venv-wsl
+    source .venv-wsl/bin/activate
+    python -m pip install -r requirements.txt
+    python -m pytest -q
+    python -m streamlit run app.py
 
-El día de la integración, en `app.py` se cambia `BACKEND = "simulado"` por `"real"`.
+## Experimentos del MVP
 
-## Empezar
+- **EXP01**. Ejecutar `python -m pytest -q tests/test_mvp_geometria.py tests/test_mvp_modelo.py tests/test_mvp_protocolo.py tests/test_mvp_contrato.py tests/test_mvp_restricciones.py`. Incluye instancias pequeñas, verificación independiente, ramas simuladas del protocolo y recorridos reales del estudio y de Streamlit.
+- **EXP02**. Ejecutar `python scripts/experimentos_mvp.py`. Escribe JSON individuales y un CSV en `soluciones/experimentos_mvp/`. Se puede usar `--salida` para elegir otro directorio. Ejecuta los máximos de 360, 450 y 600 € con ideal fijo de 360 €, semilla 42, un trabajador y 30 s globales por instancia. La interfaz conserva su propio valor por defecto de 450 € ideal y máximo.
 
-```bash
-python -m venv .venv
-# Windows: .venv\Scripts\activate    ·    Linux/macOS: source .venv/bin/activate
-pip install -r requirements.txt
-pytest                                  # comprueba datos, planos, contrato y backend simulado
-python scripts/generar_ejemplo.py       # regenera las soluciones de ejemplo del backend simulado
-streamlit run app.py                    # abre el visor (con el backend simulado)
-```
+En Windows se puede usar `.\.venv\Scripts\python.exe` en los mismos comandos. Las dependencias directas se fijan en `requirements.txt` con las versiones validadas en Python 3.11. Cada informe EXP02 conserva las instaladas, la configuración, los identificadores de contenido y el estado de Git del equipo ejecutor. El límite temporal y el entorno pueden afectar la búsqueda.
 
-## Estructura
+## Entradas, salidas y protocolo
 
-```
-datos/        catálogo de dispositivos, restricciones del modelo y sus esquemas (JSON Schema 2020-12)
-              + solucion.schema.json, el contrato entre backend y frontend
-planos/       planos de los escenarios en texto (# muro, . libre, P puerta, V ventana, S ventana soleada, R radiador)
-sensores/     backend: carga.py y simulado.py (hechos); geometria, modelo, resolver, voraz, experimentos (por hacer)
-soluciones/   soluciones precalculadas (de momento, los ejemplos del backend simulado y su barrido de Pareto)
-app.py        frontend de Streamlit (métricas, explicación y Pareto con el backend simulado)
-scripts/      utilidades (generar_ejemplo.py)
-tests/        pytest
-docs/         arquitectura y requisitos, propuesta inicial
-```
+- `datos/estudio_40.v2.json` fija escenario, aberturas, recursos y configuración efectiva del modelo. Reutiliza el plano y el catálogo Ajax versionados. El evaluador calcula costes exactos en céntimos.
+- `sensores/instancia.py` valida la estructura y la semántica. `sensores/geometria.py` genera candidatos y relaciones. `sensores/evaluacion.py` reconstruye la validez y las métricas de una instalación a partir de sus dispositivos.
+- `sensores/resolver.py` aplica E1 estricta, E2 de máxima protección exterior si E1 demuestra infactibilidad, y E3 de optimización secundaria si E2 prueba el óptimo primario. Conserva el incumbente evaluado de E2 cuando una incidencia posterior permite mantener su fiabilidad.
+- `datos/solucion.v2.schema.json` define el resultado descargable. La ausencia de instalación y de evaluación se representa mediante `null`. Los tiempos se desglosan por etapa y por preparación, resolución y contraste final.
+- Los ejemplos v1, su esquema, el simulador y su generador se mantienen para el archivo ilustrativo y sus pruebas históricas. Las fuentes y criterios aprobados se conservan localmente en `docs/implementation/`, pendiente de publicación.
 
-## Estado
-
-- [x] Catálogo de 8 tipos de dispositivo Ajax con datos de sus fichas oficiales (`datos/catalogo_ajax.json`)
-- [x] Restricciones R1-R8, objetivo, escenarios y análisis de sensibilidad (`datos/restricciones.json`)
-- [x] Contrato `solucion.json` con esquema y ejemplo
-- [x] Plano del estudio de 40 m²
-- [x] Backend simulado para que el frontend trabaje sin modelo (`sensores/simulado.py`)
-- [ ] Planos del piso de 90 m² y del chalet de 200 m²
-- [ ] Backend: geometría, modelo CP-SAT, resolver, voraz, experimentos
-- [ ] Frontend: plano 2D, comparación, vista 3D, animación del solver (ya muestra métricas, explicación y una curva de Pareto simple)
-- [ ] Diapositivas y vídeo de respaldo
-
-## Datos
-
-Se usa el catálogo de **Ajax Systems** porque publica fichas técnicas completas; Verisure no publica fichas ni vende dispositivos sueltos. Cada dispositivo enlaza su ficha en `fuente_ficha`. Los precios son de una tienda española, consultados el 1-dic-2026 en semana de ofertas, y tres de ellos son estimaciones marcadas como `"tipo": "estimacion"`. Los parámetros sin fuente externa (alcance de radio interior, presupuestos, pesos) son supuestos de diseño listados en `docs/arquitectura.md`.
+La capacidad de 100 del PAN permanece como valor provisional del catálogo. Voraz, escenarios residenciales adicionales, enumeración exhaustiva y experimentos avanzados se reservan para la entrega final.

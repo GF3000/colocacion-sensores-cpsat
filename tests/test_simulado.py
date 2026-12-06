@@ -1,4 +1,4 @@
-"""El backend simulado cumple la interfaz y el contrato. Ejecutar con: pytest"""
+"""Regresiones del archivo ilustrativo v1 con datos prefijados."""
 import pytest
 
 from sensores import carga, simulado
@@ -23,7 +23,7 @@ def test_resolver_devuelve_copia():
 
 
 @pytest.mark.parametrize("presupuesto", [450, 600])
-def test_cpsat_no_peor_que_voraz(presupuesto):
+def test_objetivos_de_ejemplos_ilustrativos(presupuesto):
     cp = simulado.resolver("estudio_40", presupuesto, "cpsat")
     vz = simulado.resolver("estudio_40", presupuesto, "voraz")
     assert vz["historial"] == []

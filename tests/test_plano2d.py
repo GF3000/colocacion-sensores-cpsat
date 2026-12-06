@@ -1,4 +1,4 @@
-"""El plano 2D se dibuja para cualquier solución del backend simulado. Ejecutar con: pytest"""
+"""Integración del visor histórico v1 con los ejemplos ilustrativos."""
 import pytest
 
 from sensores import simulado

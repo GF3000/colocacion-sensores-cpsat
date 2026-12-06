@@ -1,5 +1,28 @@
 # Arquitectura y requisitos: colocación óptima de sensores (CP-SAT)
 
+## Arquitectura vigente del MVP
+
+El escenario ejecutable es `estudio_40` con MAG, PIR, PAN y SIR. La fuente normativa es la especificación D01–D14 en `docs/implementation/`. Los comandos vigentes están en `README.md`.
+
+| Componente | Responsabilidad |
+| --- | --- |
+| `datos/estudio_40.v2.json` y `sensores/instancia.py` | Entrada v2, plano, catálogo, aberturas, presupuestos en céntimos y validación estructural y semántica. |
+| `sensores/geometria.py` | Candidatos con coordenadas de 0,25 m, cobertura sectorial, visibilidad, incompatibilidad térmica y enlaces RF. |
+| `sensores/modelo.py` | Formulación CP-SAT con restricciones duras y prioridad de protección exterior. |
+| `sensores/evaluacion.py` | Reconstrucción independiente de relaciones, requisitos y métricas de los dispositivos seleccionados. |
+| `sensores/resolver.py` y `sensores/contrato.py` | Protocolo E1/E2/E3 y validación de la evidencia y referencias del resultado v2. |
+| `app.py` y `visor/plano2d.py` | Formulario, mapa 2D y evidencias. La vista «Archivo ilustrativo» consume v1 en un recorrido separado. |
+| `scripts/experimentos_mvp.py` | Ejecuta EXP02 con los tres presupuestos aprobados y guarda JSON y CSV. |
+
+La interfaz vigente es `resolver(id_escenario, ideal_centimos=None, maximo_centimos=None)`. E1 maximiza F de forma estricta. E2 se inicia solo tras una prueba estricta de infactibilidad y minimiza aberturas exteriores desprotegidas. E3 se inicia únicamente con un óptimo primario verificado y optimiza F con ese óptimo fijado. Las etapas comparten el límite temporal y conservan sus estados originales. La recuperación de E2 distingue interrupciones o fallos de E3 aislados de incidencias que comprometen la evidencia previa.
+
+El esquema de salida v2 comprueba forma, dominios y condiciones estructurales de publicación. La validación en Python comprueba identidades, referencias, coherencia entre etapas y garantías, y reconstruye la evaluación a partir de la instalación. El visor utiliza las métricas publicadas. Una respuesta sin instalación contiene instalación y evaluación nulas.
+
+## Diseño histórico del 2 de diciembre
+
+Las secciones siguientes conservan la propuesta original y su contexto. Las referencias a `real.py`, `BACKEND`, el contrato v1, los interruptores R1–R8, voraz, Pareto y visualizaciones ampliadas pertenecen a ese diseño. Los comandos y contratos del MVP están en la sección vigente anterior y en `README.md`.
+
+
 Versión del 2-dic-2026. Fuente original: el documento compartido del grupo. Este fichero es la copia de trabajo del repositorio.
 
 ## Contexto y objetivo

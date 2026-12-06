@@ -1,6 +1,5 @@
-ortools>=9.10
-jsonschema>=4.21
-streamlit>=1.46
-plotly>=5.22
-matplotlib>=3.8
-pytest>=8.0
+ortools==9.15.6755
+jsonschema==4.26.0
+streamlit==1.68.0
+plotly==7.2.0
+pytest==9.2.0

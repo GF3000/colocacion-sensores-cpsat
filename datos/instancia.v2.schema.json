@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "escenario", "plano", "catalogo", "aberturas", "recursos", "modelo", "resolucion"],
+  "properties": {
+    "version": {"const": "2"},
+    "escenario": {"type": "string", "minLength": 1},
+    "plano": {"type": "string", "minLength": 1},
+    "catalogo": {"type": "string", "minLength": 1},
+    "aberturas": {"type": "array", "items": {"$ref": "#/$defs/abertura"}},
+    "recursos": {
+      "type": "object", "additionalProperties": false,
+      "required": ["ideal_centimos", "maximo_centimos", "inventario"],
+      "properties": {
+        "ideal_centimos": {"$ref": "#/$defs/no_negativo"},
+        "maximo_centimos": {"$ref": "#/$defs/no_negativo"},
+        "inventario": {
+          "type": "object", "additionalProperties": false,
+          "required": ["MAG", "PIR", "PAN", "SIR"],
+          "properties": {
+            "MAG": {"$ref": "#/$defs/no_negativo"}, "PIR": {"$ref": "#/$defs/no_negativo"},
+            "PAN": {"$ref": "#/$defs/no_negativo"}, "SIR": {"$ref": "#/$defs/no_negativo"}
+          }
+        }
+      }
+    },
+    "modelo": {
+      "type": "object", "additionalProperties": false,
+      "required": ["celda_m", "unidad_m", "orientaciones_deg", "rf_m", "perdida_m_por_tramo", "distancia_minima_pir_pan_m", "pesos"],
+      "properties": {
+        "celda_m": {"const": 0.5}, "unidad_m": {"const": 0.25},
+        "orientaciones_deg": {"const": [0, 45, 90, 135, 180, 225, 270, 315]},
+        "rf_m": {"type": "number", "exclusiveMinimum": 0},
+        "perdida_m_por_tramo": {"type": "number", "minimum": 0},
+        "distancia_minima_pir_pan_m": {"const": 1},
+        "pesos": {
+          "type": "object", "additionalProperties": false,
+          "required": ["cobertura", "interiores", "coste", "exceso"],
+          "properties": {
+            "cobertura": {"type": "integer", "minimum": 1},
+            "interiores": {"type": "integer", "minimum": 1},
+            "coste": {"type": "integer", "minimum": 1},
+            "exceso": {"$ref": "#/$defs/no_negativo"}
+          }
+        }
+      }
+    },
+    "resolucion": {
+      "type": "object", "additionalProperties": false,
+      "required": ["limite_s", "semilla", "trabajadores"],
+      "properties": {
+        "limite_s": {"type": "number", "exclusiveMinimum": 0},
+        "semilla": {"type": "integer", "minimum": 0, "maximum": 2147483647},
+        "trabajadores": {"const": 1}
+      }
+    }
+  },
+  "$defs": {
+    "no_negativo": {"type": "integer", "minimum": 0},
+    "celda": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/no_negativo"}},
+    "abertura": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "tipo", "clase", "celdas", "lado"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "tipo": {"enum": ["puerta", "ventana", "ventana_soleada"]},
+        "clase": {"enum": ["interior", "exterior"]},
+        "lado": {"enum": ["norte", "sur", "este", "oeste"]},
+        "celdas": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/celda"}}
+      }
+    }
+  }
+}

@@ -1,41 +1,33 @@
 # Colocación óptima de sensores con CP-SAT (A14 Modelos de razonamiento, MUIA UPM)
 
-Proyecto en grupo. Un COP decide dónde colocar y orientar los dispositivos de un kit de alarma en el plano de una vivienda; se resuelve con CP-SAT (OR-Tools) y se muestra en una app de Streamlit con vista 3D en Plotly. **Presentación con demo: 9-dic-2026.** La memoria (artículo de congreso de 8 páginas) tiene fecha por confirmar.
+Proyecto en grupo. Un COP decide dónde colocar y orientar los dispositivos de un kit de alarma en el plano de una vivienda. El MVP usa CP-SAT (OR-Tools) y presenta el resultado en Streamlit con un plano 2D en Plotly. **Presentación con demo: 9-dic-2026.** La memoria (artículo de congreso de 8 páginas) tiene fecha por confirmar.
 
-Antes de cambiar algo, lee `docs/arquitectura.md`: módulos, requisitos (RF-B*, RF-F*), criterios de aceptación, calendario y supuestos.
+La normativa de implementación está en `docs/implementation/especificacion_tecnica_consolidada.md` y los criterios A01–A12 están en `docs/implementation/criterios_aceptacion.md`. El alcance de D14 es el del MVP.
 
-## Roles y fronteras
-- **Backend** (`sensores/`): carga → geometría (línea de visión, matriz de cobertura) → modelo CP-SAT (R1-R8 + objetivo) → resolver (escribe `solucion.json`, con `historial` y `explicacion`) + voraz + experimentos.
-- **Frontend** (`app.py`): solo **lee** `solucion.json` y el plano. Nunca importa `modelo.py` ni `geometria.py` para dibujar; si necesita algo que no está en la solución, se añade al contrato.
-- **Interfaz del backend** (la usa `app.py`):
-  - `escenarios()`
-  - `resolver(escenario, presupuesto_eur, metodo)`, que devuelve un dict válido según el contrato
-  - `pareto(escenario)`, que devuelve filas con las columnas `escenario, metodo, presupuesto_eur, coste_eur, cobertura_pct, accesos_protegidos, objetivo, tiempo_s, ilustrativo`
+## Flujo vigente
 
-  `sensores/simulado.py` la cumple con los ejemplos de `soluciones/`. El backend real la expondrá en `sensores/real.py` (adaptador sobre `resolver`, `voraz` y `experimentos`), y `app.py` solo cambia `BACKEND = "simulado"` por `"real"`.
-- **Contrato** = `datos/solucion.schema.json`. Cambiarlo es una decisión de los dos roles: se actualiza el esquema, `scripts/generar_ejemplo.py`, los ejemplos de `soluciones/` y la tabla del contrato en `docs/arquitectura.md`, todo en el mismo commit.
+- `datos/estudio_40.v2.json` registra las aberturas, los recursos y la configuración efectiva. `sensores/instancia.py` valida la entrada y carga el plano y el catálogo.
+- `sensores/geometria.py` prepara candidatos y relaciones. `sensores/modelo.py` construye CP-SAT. `sensores/evaluacion.py` reconstruye las métricas y restricciones de una instalación sin importar OR-Tools ni usar matrices precalculadas.
+- `sensores/resolver.py` expone `resolver(id_escenario="estudio_40", ideal_centimos=None, maximo_centimos=None)` y aplica E1/E2/E3. Solo una prueba válida de infactibilidad estricta habilita E2. Un resultado compartido o de alcance indeterminado puede comprometer garantías previas.
+- `sensores/contrato.py` valida la estructura del resultado v2 y sus relaciones y garantías. `app.py` llama al resolver y usa `visor/plano2d.py` para renderizarlo.
+- La vista «Archivo ilustrativo» consume v1 mediante `sensores/simulado.py`. El generador histórico y sus ejemplos se conservan para esa vista y sus pruebas. Los rótulos históricos de método no representan ejecuciones reales.
+- Voraz, comparación entre métodos, escenarios adicionales, enumeración exhaustiva IS10 y experimentación avanzada están fuera del MVP.
 
 ## Convenciones
-- Todo en castellano: código (nombres), comentarios, documentos y mensajes de commit.
-- **Ningún número del problema en el código**: alcances, ángulos, costes, presupuestos y pesos salen de `datos/*.json`. Las unidades van en el nombre del campo (`_m`, `_deg`, `_eur`, `_s`).
-- Todo JSON se valida contra su esquema (`sensores/carga.py: validar`). Los esquemas son JSON Schema 2020-12.
-- Coordenadas: `fila` hacia abajo, `columna` hacia la derecha, desde 0. Celda de `tamano_celda_m` (0,5 m). `orientacion_deg`: 0 = este, 90 = norte, sentido antihorario. Metros a celdas con `carga.metros_a_celdas` (redondea hacia abajo).
-- Un **acceso** es una componente conexa de celdas `P`/`V`/`S` (`carga.accesos`). Es una propuesta pendiente de confirmar.
-- CP-SAT solo admite coeficientes enteros: los costes en euros se escalan (por ejemplo, a céntimos) dentro del modelo, no en los datos.
-- Las soluciones de ejemplo hechas a mano llevan `"ilustrativo": true`; las del solver, no. Los ejemplos usan una geometría aproximada y una penalización de 500 por acceso sin proteger (`PEN_ACCESO` en `scripts/generar_ejemplo.py`). Ambas solo sirven para los ejemplos: no son el modelo.
+
+- Coordenadas canónicas `u, v` en unidades de 0,25 m, con origen superior izquierdo. La cuadrícula del plano es de 0,5 m. Orientaciones en grados, con 0° este y 90° norte.
+- Presupuestos, costes y exceso en céntimos enteros. La cobertura se cuenta por celda objetivo y la protección directa por abertura física.
+- La salida sin instalación usa valores nulos para instalación y evaluación. Cada etapa conserva su estado bruto y el alcance de sus incidencias. Las garantías se publican junto al incumbente que las respalda.
+- El prototipo evalúa un modelo de restricciones y carece de certificación física. Capacidad PAN 100 provisional.
 
 ## Comandos
-- `pip install -r requirements.txt` (Python 3.11 o superior)
-- `pytest`: valida datos, planos, contrato y backend simulado. Tiene que pasar antes de cada commit.
-- `python scripts/generar_ejemplo.py`: regenera los 4 ejemplos y `pareto_estudio_40.csv` de `soluciones/`.
-- `streamlit run app.py`: visor (con `BACKEND = "simulado"` no necesita el modelo).
-- Previsto: `python -m sensores.resolver --escenario piso_90 --presupuesto 800 --salida soluciones/`.
 
-## Datos
-- `datos/catalogo_ajax.json`: 8 tipos (MAG, MAG_PLUS, GLASS, CURTAIN, PIR, CAM, PAN, SIR) con valores de las fichas oficiales de Ajax (URL en `fuente_ficha`). Los precios de MAG, GLASS y CURTAIN son estimaciones por verificar.
-- `datos/restricciones.json`: discretización, códigos de celda, R1-R8, pesos (10/20/1/2), escenarios `estudio_40` (con plano), `piso_90` y `chalet_200` (planos pendientes), análisis de sensibilidad.
-- Supuestos sin fuente (alcance de radio interior de 15 m, presupuestos, pesos, inventario): ver la tabla de supuestos en `docs/arquitectura.md`. Si se cambian, se actualiza esa tabla.
+Desde la raíz, con Python 3.11 o superior y el entorno de `README.md`.
 
-## Estado (2-dic-2026)
-Hecho: datos, esquemas, contrato, plano del estudio, `carga.py`, backend simulado (`simulado.py` con 4 ejemplos y barrido de Pareto), `app.py` básico (métricas, explicación y Pareto), 16 tests y esqueletos del resto de módulos.
-Pendiente: planos de 90 y 200 m², geometría, modelo, resolver, voraz, experimentos, `sensores/real.py` y el frontend avanzado (plano 2D, comparación, 3D y animación).
+- `python -m pytest -q` ejecuta la suite completa.
+- `python -m pytest -q tests/test_mvp_geometria.py tests/test_mvp_modelo.py tests/test_mvp_protocolo.py tests/test_mvp_contrato.py tests/test_mvp_restricciones.py` ejecuta EXP01.
+- `python scripts/experimentos_mvp.py` regenera los artefactos de EXP02.
+- `python -m streamlit run app.py` abre la app.
+- `python scripts/generar_ejemplo.py` regenera exclusivamente los ejemplos ilustrativos v1.
+
+`docs/arquitectura.md` distingue el flujo actual de la propuesta histórica. Para el trabajo experimental, reproducir la configuración efectiva y registrar la revisión y las versiones instaladas.

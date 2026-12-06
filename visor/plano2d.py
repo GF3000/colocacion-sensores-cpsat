@@ -139,3 +139,77 @@ def figura_plano(sol: dict, plano: list[list[str]] | None = None, catalogo: dict
 
 # RF-F5: el botón de la cámara de la barra de Plotly descarga el PNG a 3x, válido para diapositivas y memoria.
 CONFIG_PNG = {"toImageButtonOptions": {"format": "png", "filename": "plano", "scale": 3}, "displaylogo": False}
+
+
+
+def figura_v2(resultado: dict) -> go.Figure:
+    """Dibuja coordenadas v2 y el resultado del evaluador sin reconstruir el modelo."""
+    plano = resultado["plano"]
+    config = resultado["configuracion"]
+    evaluacion = resultado["evaluacion"]
+    t = config["modelo"]["celda_m"]
+    unidad = config["modelo"]["unidad_m"]
+    simbolos = {"#": "muro", ".": "libre", "P": "puerta", "V": "ventana",
+                "S": "ventana_soleada", "R": "radiador"}
+    filas, columnas = len(plano), len(plano[0])
+    matriz = evaluacion["n"] if evaluacion else [[None] * columnas for _ in plano]
+    z = [[_capa(simbolos[tipo], matriz[r][c] or 0) for c, tipo in enumerate(fila)]
+         for r, fila in enumerate(plano)]
+    textos = [[f"{simbolos[tipo]} · fila {r}, columna {c}"
+               + (f"<br>PIR: {matriz[r][c]}" if matriz[r][c] is not None else "")
+               for c, tipo in enumerate(fila)] for r, fila in enumerate(plano)]
+    fig = go.Figure(go.Heatmap(
+        z=z, x=[(c + 0.5) * t for c in range(columnas)], y=[(r + 0.5) * t for r in range(filas)],
+        zmin=-0.5, zmax=len(CAPAS)-0.5, colorscale=_escala_discreta(), showscale=False,
+        text=textos, hovertemplate="%{text}<extra></extra>", xgap=1, ygap=1,
+    ))
+    for indice, (etiqueta, color) in enumerate(CAPAS):
+        if evaluacion is None and indice in (2, 3):
+            continue
+        if evaluacion is None and indice == 1:
+            etiqueta = "Libre · sin evaluación"
+        fig.add_scatter(x=[None], y=[None], name=etiqueta, mode="markers",
+                        marker={"symbol": "square", "color": color})
+    if evaluacion:
+        for abertura in resultado["aberturas"]:
+            protegido = evaluacion["proteccion"][abertura["id"]] is not None
+            color = "#007A59" if protegido else COLOR_SIN_PROTEGER
+            for r, c in abertura["celdas"]:
+                fig.add_shape(type="rect", x0=c*t, x1=(c+1)*t, y0=r*t, y1=(r+1)*t,
+                              line={"color": color, "width": 3, "dash": "solid" if protegido else "dot"})
+        for nombre, color in (("Abertura protegida por MAG", "#007A59"),
+                              ("Abertura sin protección directa", COLOR_SIN_PROTEGER)):
+            fig.add_scatter(x=[None], y=[None], name=nombre, mode="markers",
+                            marker={"symbol": "square-open", "color": color})
+    grupos = {}
+    for dispositivo in resultado["instalacion"] or []:
+        grupos.setdefault((dispositivo["u"], dispositivo["v"]), []).append(dispositivo)
+    por_tipo = set()
+    for (u, v), dispositivos in grupos.items():
+        x, y = u * unidad, v * unidad
+        for indice, d in enumerate(dispositivos):
+            tipo = d["tipo"]
+            color, simbolo = ESTILO_DISPOSITIVO[tipo]
+            # Los desplazamientos de marcador son visuales; flecha y datos conservan el anclaje real.
+            angulo_marcador = indice * 2 * math.pi / len(dispositivos)
+            radio = 0.11 if len(dispositivos) > 1 else 0
+            x_visual = x + radio * math.cos(angulo_marcador)
+            y_visual = y + radio * math.sin(angulo_marcador)
+            texto = f"{tipo} · {d['id']}<br>Posición real: ({x:.2f}, {y:.2f}) m"
+            if d["abertura"] is not None:
+                texto += f"<br>Abertura: {d['abertura']}"
+            if d["orientacion_deg"] is not None:
+                angulo = math.radians(d["orientacion_deg"])
+                texto += f"<br>Orientación: {d['orientacion_deg']}°"
+                fig.add_annotation(x=x + 0.7 * math.cos(angulo), y=y - 0.7 * math.sin(angulo),
+                                   ax=x, ay=y, xref="x", yref="y", axref="x", ayref="y",
+                                   arrowcolor=color, showarrow=True, arrowhead=3, text="")
+            fig.add_scatter(x=[x_visual], y=[y_visual], mode="markers", name=tipo, legendgroup=tipo,
+                            showlegend=tipo not in por_tipo, text=[texto], hovertemplate="%{text}<extra></extra>",
+                            marker={"color": color, "symbol": simbolo, "size": 15, "line": {"color": "white", "width": 1}})
+            por_tipo.add(tipo)
+    fig.update_xaxes(range=[0, columnas*t], ticksuffix=" m", constrain="domain")
+    fig.update_yaxes(range=[filas*t, 0], ticksuffix=" m", scaleanchor="x", constrain="domain")
+    fig.update_layout(height=600, legend={"orientation": "h", "y": -0.08},
+                      margin={"l": 10, "r": 10, "t": 15, "b": 35})
+    return fig

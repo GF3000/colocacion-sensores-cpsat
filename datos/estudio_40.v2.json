@@ -1,0 +1,26 @@
+{
+  "version": "2",
+  "escenario": "estudio_40",
+  "plano": "planos/estudio_40.txt",
+  "catalogo": "datos/catalogo_ajax.json",
+  "aberturas": [
+    {"id": "ventana_1", "tipo": "ventana", "clase": "exterior", "celdas": [[0, 6], [0, 7]], "lado": "sur"},
+    {"id": "puerta_2", "tipo": "puerta", "clase": "exterior", "celdas": [[5, 0], [6, 0]], "lado": "este"},
+    {"id": "ventana_soleada_3", "tipo": "ventana_soleada", "clase": "exterior", "celdas": [[7, 15], [8, 15]], "lado": "oeste"}
+  ],
+  "recursos": {
+    "ideal_centimos": 45000,
+    "maximo_centimos": 45000,
+    "inventario": {"MAG": 4, "PIR": 2, "PAN": 1, "SIR": 1}
+  },
+  "modelo": {
+    "celda_m": 0.5,
+    "unidad_m": 0.25,
+    "orientaciones_deg": [0, 45, 90, 135, 180, 225, 270, 315],
+    "rf_m": 15,
+    "perdida_m_por_tramo": 3,
+    "distancia_minima_pir_pan_m": 1,
+    "pesos": {"cobertura": 1000, "interiores": 8000, "coste": 2, "exceso": 1}
+  },
+  "resolucion": {"limite_s": 30, "semilla": 42, "trabajadores": 1}
+}
