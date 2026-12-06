@@ -38,6 +38,6 @@ En Windows se puede usar `.\.venv\Scripts\python.exe` en los mismos comandos. La
 - `sensores/instancia.py` valida la estructura y la semántica. `sensores/geometria.py` genera candidatos y relaciones. `sensores/evaluacion.py` reconstruye la validez y las métricas de una instalación a partir de sus dispositivos.
 - `sensores/resolver.py` aplica E1 estricta, E2 de máxima protección exterior si E1 demuestra infactibilidad, y E3 de optimización secundaria si E2 prueba el óptimo primario. Conserva el incumbente evaluado de E2 cuando una incidencia posterior permite mantener su fiabilidad.
 - `datos/solucion.v2.schema.json` define el resultado descargable. La ausencia de instalación y de evaluación se representa mediante `null`. Los tiempos se desglosan por etapa y por preparación, resolución y contraste final.
-- Los ejemplos v1, su esquema, el simulador y su generador se mantienen para el archivo ilustrativo y sus pruebas históricas. Las fuentes y criterios aprobados se conservan localmente en `docs/implementation/`, pendiente de publicación.
+- Los ejemplos v1, su esquema, el simulador y su generador se mantienen para el archivo ilustrativo y sus pruebas históricas. Las decisiones aprobadas, sus fuentes y los criterios de aceptación se recogen en la [documentación de modelización](docs/modelizacion/).
 
 La capacidad de 100 del PAN permanece como valor provisional del catálogo. Voraz, escenarios residenciales adicionales, enumeración exhaustiva y experimentos avanzados se reservan para la entrega final.
