@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 .venv/
+.venv-wsl/
 .pytest_cache/
 .streamlit/secrets.toml
 *.egg-info/

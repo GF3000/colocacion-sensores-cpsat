@@ -1,0 +1,1715 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "solucion.v2.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "escenario",
+    "metodo",
+    "procedencia",
+    "configuracion",
+    "plano",
+    "aberturas",
+    "instalacion",
+    "evaluacion",
+    "validacion",
+    "resolucion",
+    "explicacion",
+    "incidencias"
+  ],
+  "properties": {
+    "version": {
+      "const": "2"
+    },
+    "escenario": {
+      "type": "string"
+    },
+    "metodo": {
+      "const": "cpsat"
+    },
+    "procedencia": {
+      "enum": [
+        "computacional",
+        "ilustrativa"
+      ]
+    },
+    "configuracion": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/configuracion_efectiva"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "plano": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "aberturas": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/abertura"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "instalacion": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/dispositivo"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "evaluacion": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/evaluacion"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "validacion": {
+      "$ref": "#/$defs/validacion"
+    },
+    "resolucion": {
+      "$ref": "#/$defs/resolucion"
+    },
+    "explicacion": {
+      "$ref": "#/$defs/explicacion"
+    },
+    "incidencias": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/incidencia"
+      }
+    }
+  },
+  "$defs": {
+    "celda": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "$ref": "#/$defs/no_negativo"
+      }
+    },
+    "no_negativo": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "abertura": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "tipo",
+        "clase",
+        "celdas",
+        "lado"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tipo": {
+          "enum": [
+            "puerta",
+            "ventana",
+            "ventana_soleada"
+          ]
+        },
+        "clase": {
+          "enum": [
+            "interior",
+            "exterior"
+          ]
+        },
+        "lado": {
+          "enum": [
+            "norte",
+            "sur",
+            "este",
+            "oeste"
+          ]
+        },
+        "celdas": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/celda"
+          }
+        }
+      }
+    },
+    "dispositivo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "tipo",
+        "u",
+        "v",
+        "orientacion_deg",
+        "abertura",
+        "soportes"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "tipo": {
+          "enum": [
+            "MAG",
+            "PIR",
+            "PAN",
+            "SIR"
+          ]
+        },
+        "u": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "v": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "orientacion_deg": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "abertura": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "soportes": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      }
+    },
+    "validacion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "validez",
+        "consistencia"
+      ],
+      "properties": {
+        "validez": {
+          "anyOf": [
+            {
+              "enum": [
+                "valida",
+                "invalida"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "consistencia": {
+          "anyOf": [
+            {
+              "enum": [
+                "consistente",
+                "inconsistente"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "incidencia": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "codigo",
+        "categoria",
+        "mensaje",
+        "evidencia"
+      ],
+      "properties": {
+        "codigo": {
+          "type": "string"
+        },
+        "categoria": {
+          "type": "string"
+        },
+        "mensaje": {
+          "type": "string"
+        },
+        "evidencia": {}
+      }
+    },
+    "explicacion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resumen",
+        "diagnosticos",
+        "exteriores_desprotegidas",
+        "dispositivos"
+      ],
+      "properties": {
+        "resumen": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "diagnosticos": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/incidencia"
+          }
+        },
+        "exteriores_desprotegidas": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dispositivos": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "$ref": "#/$defs/explicacion_dispositivo"
+          }
+        }
+      }
+    },
+    "evaluacion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "C",
+        "R",
+        "S",
+        "X",
+        "P_ext",
+        "P_int",
+        "U_ext",
+        "total_ext",
+        "total_int",
+        "objetivos",
+        "K",
+        "E",
+        "capacidad_pan",
+        "porcentaje_ext",
+        "porcentaje_int",
+        "cobertura_pct",
+        "superficie_m2",
+        "F",
+        "margen_centimos",
+        "contribuciones_objetivo",
+        "n",
+        "pir",
+        "proteccion",
+        "exteriores_desprotegidas",
+        "enlaces_rf",
+        "inventario"
+      ],
+      "properties": {
+        "C": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "R": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "S": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "X": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "P_ext": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "P_int": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "U_ext": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_ext": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_int": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "objetivos": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "K": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "E": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "capacidad_pan": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "porcentaje_ext": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "porcentaje_int": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cobertura_pct": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "superficie_m2": {
+          "type": "number",
+          "minimum": 0
+        },
+        "F": {
+          "type": "integer"
+        },
+        "margen_centimos": {
+          "type": "integer"
+        },
+        "contribuciones_objetivo": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cobertura",
+            "interiores",
+            "coste",
+            "exceso"
+          ],
+          "properties": {
+            "cobertura": {
+              "type": "integer"
+            },
+            "interiores": {
+              "type": "integer"
+            },
+            "coste": {
+              "type": "integer"
+            },
+            "exceso": {
+              "type": "integer"
+            }
+          }
+        },
+        "n": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "pir": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "celdas",
+              "individual",
+              "exclusiva",
+              "compartida"
+            ],
+            "properties": {
+              "celdas": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "individual": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "exclusiva": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "compartida": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "proteccion": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "exteriores_desprotegidas": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "enlaces_rf": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pan_id",
+              "dispositivo_id",
+              "distancia_m",
+              "tramos_muro",
+              "distancia_efectiva_m",
+              "compatible"
+            ],
+            "properties": {
+              "pan_id": {
+                "type": "string"
+              },
+              "dispositivo_id": {
+                "type": "string"
+              },
+              "distancia_m": {
+                "type": "number",
+                "minimum": 0
+              },
+              "tramos_muro": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "distancia_efectiva_m": {
+                "type": "number",
+                "minimum": 0
+              },
+              "compatible": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "inventario": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "MAG",
+            "PIR",
+            "PAN",
+            "SIR"
+          ],
+          "properties": {
+            "MAG": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "usado",
+                "disponible"
+              ],
+              "properties": {
+                "usado": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "disponible": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "PIR": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "usado",
+                "disponible"
+              ],
+              "properties": {
+                "usado": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "disponible": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "PAN": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "usado",
+                "disponible"
+              ],
+              "properties": {
+                "usado": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "disponible": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "SIR": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "usado",
+                "disponible"
+              ],
+              "properties": {
+                "usado": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "disponible": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "etapa": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "etapa",
+        "criterio",
+        "sentido",
+        "estado",
+        "motivo_no_ejecutada",
+        "valor",
+        "cota",
+        "gap_abs",
+        "gap_pct",
+        "tiempo_solver_s",
+        "validez",
+        "consistencia",
+        "seleccion",
+        "incidencias",
+        "limite_solver_s",
+        "incumbente",
+        "alcance_fallo"
+      ],
+      "properties": {
+        "etapa": {
+          "enum": [
+            "E1",
+            "E2",
+            "E3"
+          ]
+        },
+        "criterio": {
+          "enum": [
+            "F",
+            "U_ext"
+          ]
+        },
+        "sentido": {
+          "enum": [
+            "minimizar",
+            "maximizar"
+          ]
+        },
+        "estado": {
+          "anyOf": [
+            {
+              "enum": [
+                "OPTIMAL",
+                "FEASIBLE",
+                "INFEASIBLE",
+                "UNKNOWN",
+                "MODEL_INVALID"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "motivo_no_ejecutada": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "valor": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cota": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gap_abs": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gap_pct": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tiempo_solver_s": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "validez": {
+          "anyOf": [
+            {
+              "enum": [
+                "valida",
+                "invalida"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "consistencia": {
+          "anyOf": [
+            {
+              "enum": [
+                "consistente",
+                "inconsistente"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "seleccion": {
+          "anyOf": [
+            {
+              "enum": [
+                "publicada",
+                "descartada",
+                "superada"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "incidencias": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/incidencia"
+          }
+        },
+        "limite_solver_s": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "incumbente": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "F",
+                "U_ext"
+              ],
+              "properties": {
+                "F": {
+                  "type": "integer"
+                },
+                "U_ext": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "alcance_fallo": {
+          "enum": [
+            "aislado",
+            "compartido",
+            "indeterminado",
+            null
+          ]
+        }
+      }
+    },
+    "resolucion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resultado",
+        "modalidad",
+        "publicada",
+        "infactibilidad_estricta",
+        "infactibilidad_flexible",
+        "garantias",
+        "tiempos_s",
+        "etapas"
+      ],
+      "properties": {
+        "resultado": {
+          "enum": [
+            "instalacion_disponible",
+            "infactibilidad_demostrada",
+            "inconcluyente",
+            "error_interno",
+            "entrada_invalida"
+          ]
+        },
+        "modalidad": {
+          "anyOf": [
+            {
+              "enum": [
+                "estricta",
+                "flexible"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "publicada": {
+          "anyOf": [
+            {
+              "enum": [
+                "E1",
+                "E2",
+                "E3"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "infactibilidad_estricta": {
+          "type": "boolean"
+        },
+        "infactibilidad_flexible": {
+          "type": "boolean"
+        },
+        "garantias": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "factibilidad",
+            "optimo_estricto",
+            "optimo_primario",
+            "optimo_secundario",
+            "optimo_lexicografico"
+          ],
+          "properties": {
+            "factibilidad": {
+              "type": "boolean"
+            },
+            "optimo_estricto": {
+              "type": "boolean"
+            },
+            "optimo_primario": {
+              "type": "boolean"
+            },
+            "optimo_secundario": {
+              "type": "boolean"
+            },
+            "optimo_lexicografico": {
+              "type": "boolean"
+            }
+          }
+        },
+        "tiempos_s": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "preparacion",
+                "resolucion",
+                "validacion_final",
+                "total"
+              ],
+              "properties": {
+                "preparacion": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "resolucion": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "validacion_final": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "total": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "etapas": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": false,
+          "prefixItems": [
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/etapa"
+                },
+                {
+                  "properties": {
+                    "etapa": {
+                      "const": "E1"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/etapa"
+                },
+                {
+                  "properties": {
+                    "etapa": {
+                      "const": "E2"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/etapa"
+                },
+                {
+                  "properties": {
+                    "etapa": {
+                      "const": "E3"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "explicacion_dispositivo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rol",
+        "coste_centimos",
+        "abertura",
+        "enlace_rf",
+        "perifericos",
+        "capacidad",
+        "cobertura"
+      ],
+      "properties": {
+        "rol": {
+          "type": "string"
+        },
+        "coste_centimos": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "abertura": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "enlace_rf": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "pan_id",
+                "dispositivo_id",
+                "distancia_m",
+                "tramos_muro",
+                "distancia_efectiva_m",
+                "compatible"
+              ],
+              "properties": {
+                "pan_id": {
+                  "type": "string"
+                },
+                "dispositivo_id": {
+                  "type": "string"
+                },
+                "distancia_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "tramos_muro": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "distancia_efectiva_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "compatible": {
+                  "type": "boolean"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "perifericos": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "capacidad": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "cobertura": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "celdas",
+                "individual",
+                "exclusiva",
+                "compartida"
+              ],
+              "properties": {
+                "celdas": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                },
+                "individual": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "exclusiva": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "compartida": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "configuracion_efectiva": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "escenario",
+        "plano",
+        "catalogo",
+        "aberturas",
+        "recursos",
+        "modelo",
+        "resolucion",
+        "referencias",
+        "costes_centimos",
+        "capacidad_pan",
+        "alcance_pir_m",
+        "apertura_pir_deg",
+        "absolute_gap_limit",
+        "relative_gap_limit",
+        "candidatos_por_tipo"
+      ],
+      "properties": {
+        "version": {
+          "const": "2"
+        },
+        "escenario": {
+          "type": "string",
+          "minLength": 1
+        },
+        "plano": {
+          "type": "string",
+          "minLength": 1
+        },
+        "catalogo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "aberturas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/abertura"
+          }
+        },
+        "recursos": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ideal_centimos",
+            "maximo_centimos",
+            "inventario"
+          ],
+          "properties": {
+            "ideal_centimos": {
+              "$ref": "#/$defs/no_negativo"
+            },
+            "maximo_centimos": {
+              "$ref": "#/$defs/no_negativo"
+            },
+            "inventario": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "MAG",
+                "PIR",
+                "PAN",
+                "SIR"
+              ],
+              "properties": {
+                "MAG": {
+                  "$ref": "#/$defs/no_negativo"
+                },
+                "PIR": {
+                  "$ref": "#/$defs/no_negativo"
+                },
+                "PAN": {
+                  "$ref": "#/$defs/no_negativo"
+                },
+                "SIR": {
+                  "$ref": "#/$defs/no_negativo"
+                }
+              }
+            }
+          }
+        },
+        "modelo": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "celda_m",
+            "unidad_m",
+            "orientaciones_deg",
+            "rf_m",
+            "perdida_m_por_tramo",
+            "distancia_minima_pir_pan_m",
+            "pesos"
+          ],
+          "properties": {
+            "celda_m": {
+              "const": 0.5
+            },
+            "unidad_m": {
+              "const": 0.25
+            },
+            "orientaciones_deg": {
+              "const": [
+                0,
+                45,
+                90,
+                135,
+                180,
+                225,
+                270,
+                315
+              ]
+            },
+            "rf_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "perdida_m_por_tramo": {
+              "type": "number",
+              "minimum": 0
+            },
+            "distancia_minima_pir_pan_m": {
+              "const": 1
+            },
+            "pesos": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "cobertura",
+                "interiores",
+                "coste",
+                "exceso"
+              ],
+              "properties": {
+                "cobertura": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "interiores": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "coste": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "exceso": {
+                  "$ref": "#/$defs/no_negativo"
+                }
+              }
+            }
+          }
+        },
+        "resolucion": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "limite_s",
+            "semilla",
+            "trabajadores"
+          ],
+          "properties": {
+            "limite_s": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "semilla": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "trabajadores": {
+              "const": 1
+            }
+          }
+        },
+        "referencias": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "instancia",
+            "plano",
+            "catalogo"
+          ],
+          "properties": {
+            "instancia": {
+              "$ref": "#/$defs/referencia"
+            },
+            "plano": {
+              "$ref": "#/$defs/referencia"
+            },
+            "catalogo": {
+              "$ref": "#/$defs/referencia"
+            }
+          }
+        },
+        "costes_centimos": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "MAG",
+            "PIR",
+            "PAN",
+            "SIR"
+          ],
+          "properties": {
+            "MAG": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "PIR": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "PAN": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "SIR": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "capacidad_pan": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "alcance_pir_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "apertura_pir_deg": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 360
+        },
+        "absolute_gap_limit": {
+          "const": 0
+        },
+        "relative_gap_limit": {
+          "const": 0
+        },
+        "candidatos_por_tipo": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "MAG",
+            "PIR",
+            "PAN",
+            "SIR"
+          ],
+          "properties": {
+            "MAG": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "PIR": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "PAN": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "SIR": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "referencia": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "archivo",
+        "sha256"
+      ],
+      "properties": {
+        "archivo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "configuracion": {
+            "type": "object"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "plano": {
+            "type": "array",
+            "minItems": 1
+          },
+          "aberturas": {
+            "type": "array"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "plano": {
+            "type": "null"
+          },
+          "aberturas": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "resolucion": {
+            "properties": {
+              "resultado": {
+                "enum": [
+                  "instalacion_disponible",
+                  "infactibilidad_demostrada",
+                  "inconcluyente"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "configuracion": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "resolucion": {
+            "properties": {
+              "resultado": {
+                "const": "instalacion_disponible"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "instalacion": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "evaluacion": {
+            "type": "object"
+          },
+          "validacion": {
+            "properties": {
+              "validez": {
+                "const": "valida"
+              },
+              "consistencia": {
+                "const": "consistente"
+              }
+            }
+          },
+          "explicacion": {
+            "properties": {
+              "dispositivos": {
+                "type": "object"
+              },
+              "exteriores_desprotegidas": {
+                "type": "array"
+              }
+            }
+          },
+          "resolucion": {
+            "properties": {
+              "publicada": {
+                "enum": [
+                  "E1",
+                  "E2",
+                  "E3"
+                ]
+              },
+              "modalidad": {
+                "enum": [
+                  "estricta",
+                  "flexible"
+                ]
+              },
+              "garantias": {
+                "properties": {
+                  "factibilidad": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "instalacion": {
+            "type": "null"
+          },
+          "evaluacion": {
+            "type": "null"
+          },
+          "explicacion": {
+            "properties": {
+              "dispositivos": {
+                "type": "null"
+              },
+              "exteriores_desprotegidas": {
+                "type": "null"
+              }
+            }
+          },
+          "resolucion": {
+            "properties": {
+              "publicada": {
+                "type": "null"
+              },
+              "modalidad": {
+                "type": "null"
+              },
+              "garantias": {
+                "properties": {
+                  "factibilidad": {
+                    "const": false
+                  },
+                  "optimo_estricto": {
+                    "const": false
+                  },
+                  "optimo_primario": {
+                    "const": false
+                  },
+                  "optimo_secundario": {
+                    "const": false
+                  },
+                  "optimo_lexicografico": {
+                    "const": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "procedencia": {
+            "const": "ilustrativa"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "resolucion": {
+            "properties": {
+              "garantias": {
+                "properties": {
+                  "factibilidad": {
+                    "const": false
+                  },
+                  "optimo_estricto": {
+                    "const": false
+                  },
+                  "optimo_primario": {
+                    "const": false
+                  },
+                  "optimo_secundario": {
+                    "const": false
+                  },
+                  "optimo_lexicografico": {
+                    "const": false
+                  }
+                }
+              },
+              "infactibilidad_estricta": {
+                "const": false
+              },
+              "infactibilidad_flexible": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

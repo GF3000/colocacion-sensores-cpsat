@@ -76,3 +76,9 @@ def pareto(escenario: str) -> list[dict]:
         fila["accesos_protegidos"] = int(fila["accesos_protegidos"])
         fila["ilustrativo"] = fila["ilustrativo"] == "True"
     return filas
+
+
+def ejemplos_ilustrativos(escenario, metodo):
+    """Expone solo artefactos declarados ilustrativos para su vista de archivo."""
+    return [copy.deepcopy(s) for s in _ejemplos()
+            if s["escenario"] == escenario and s["metodo"] == metodo and s.get("ilustrativo") is True]
