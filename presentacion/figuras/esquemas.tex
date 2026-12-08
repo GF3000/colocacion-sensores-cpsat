@@ -1,0 +1,108 @@
+% Diagramas vectoriales de los bloques de modelización.
+% Todas las opciones TikZ se acotan a cada dibujo.
+\newcommand{\flujoCOP}{%
+  \begin{tikzpicture}[
+    paso/.style={draw=gris!45,fill=gris!6,text width=6.5cm,
+      align=center,inner xsep=0.17cm,inner ysep=0.035cm,
+      minimum height=0.68cm,font=\small},
+    motor/.style={paso,draw=tinta,fill=gris!10},
+    enlace/.style={->,draw=gris,semithick}
+  ]
+    \node[paso] (datos) at (0,0) {\textbf{Datos de entrada}};
+    \node[paso] (previo) at (0,-1.02) {\textbf{Preprocesamiento}};
+    \node[paso] (modelo) at (0,-2.04) {\textbf{Construcción del COP}};
+    \node[motor] (solver) at (0,-3.06) {\textbf{CP-SAT}};
+    \node[paso] (resultado) at (0,-4.08) {\textbf{Estado, asignación y cotas}};
+    \node[paso] (validacion) at (0,-5.10) {\textbf{Interpretación y validación}};
+    \draw[enlace] (datos) -- (previo);
+    \draw[enlace] (previo) -- (modelo);
+    \draw[enlace] (modelo) -- (solver);
+    \draw[enlace] (solver) -- (resultado);
+    \draw[enlace] (resultado) -- (validacion);
+  \end{tikzpicture}%
+}
+
+\newcommand{\dominioFisico}{%
+\begin{tikzpicture}[x=0.48cm,y=0.48cm]
+\fill[tinta!85] (0,0) rectangle (8,7);
+\fill[gris!5] (.5,.5) rectangle (7.5,6.5);
+\fill[acento!55] (2.65,6.5) rectangle (5.05,7);
+\fill[brown!65] (7.5,1.05) rectangle (8,2.7);
+\draw[brown!80] (7.5,1.05)--(6,1.05) arc[start angle=180,end angle=90,radius=.72cm];
+\fill[peligro!65] (.8,2.7) rectangle (1.45,4.6);
+\foreach \x in {.95,1.12,1.29} \draw[white,line width=.6pt] (\x,2.9)--(\x,4.4);
+\node[font=\scriptsize,anchor=north] at (4,-.12) {Plano de la vivienda};
+\end{tikzpicture}%
+}
+\newcommand{\dominioDiscreto}{%
+\begin{tikzpicture}[x=0.48cm,y=0.48cm]
+\foreach \x in {0,...,7} \foreach \y in {0,...,6} {
+\def\cellcolor{gris!5}
+\ifnum\x=0 \def\cellcolor{tinta!85}\fi
+\ifnum\x=7 \def\cellcolor{tinta!85}\fi
+\ifnum\y=0 \def\cellcolor{tinta!85}\fi
+\ifnum\y=6 \def\cellcolor{tinta!85}\fi
+\fill[\cellcolor] (\x,\y) rectangle ++(1,1);}
+\fill[acento!55] (3,6) rectangle (5,7);
+\fill[brown!65] (7,1) rectangle (8,3);
+\fill[peligro!65] (1,3) rectangle (2,4);
+% Líneas en coordenadas de celda, no en centímetros absolutos.
+\foreach \x in {0,...,8} \draw[gray!55,line width=.35pt] (\x,0)--(\x,7);
+\foreach \y in {0,...,7} \draw[gray!55,line width=.35pt] (0,\y)--(8,\y);
+\foreach \x in {1.5,2.5,...,6.5} \foreach \y in {1.5,2.5,...,5.5} \fill[gris] (\x,\y) circle[radius=1pt];
+\draw[gris] (1,-.38)--(2,-.38) (1,-.2)--(1,-.55) (2,-.2)--(2,-.55);
+\node[font=\scriptsize,anchor=west] at (2.2,-.38) {0,5\,m};
+\end{tikzpicture}%
+}
+\newcommand{\sectorPIR}{%
+  \begin{tikzpicture}[x=0.64cm,y=0.64cm]
+    \path[use as bounding box] (-0.5,-2.95) rectangle (7.35,2.95);
+    \filldraw[fill=acento!8,draw=acento,semithick]
+      (0,0) -- (-44.25:4.15) arc[start angle=-44.25,end angle=44.25,radius=2.656cm] -- cycle;
+    \draw[gris!55,densely dotted] (0,0) -- (4.15,0);
+    \draw[acento,semithick] (0,0) -- (3.15,1.42);
+    \coordinate (corte) at (1.72,-0.68);
+    \draw[peligro,semithick] (0,0) -- (corte);
+    \draw[peligro,dashed,semithick] (corte) -- (3.15,-1.245);
+    \filldraw[fill=gris!45,draw=tinta,line width=0.45pt] (1.72,-1) rectangle (2.12,-0.35);
+    \draw[peligro,dashed,semithick] (2.12,-0.838) -- (3.15,-1.245);
+    \fill[acento] (0,0) circle[radius=1.9pt] (3.15,1.42) circle[radius=1.9pt];
+    \draw[peligro,fill=white,semithick] (3.15,-1.245) circle[radius=2.0pt];
+    \node[font=\small,text=acento,anchor=east] at (-0.03,0) {PIR};
+    \node[font=\small,align=left,anchor=west] at (3.29,1.42) {Centro visible\\$a_{qt}=1$};
+    \node[font=\small,align=left,anchor=west] at (3.29,-1.245) {Centro oculto\\$a_{qt}=0$};
+    \node[font=\footnotesize,text=gris,anchor=north] at (1.9,-1.06) {Muro};
+    \node[font=\small,text=acento,anchor=west] at (3.28,2.30) {$88{,}5^\circ$};
+  \end{tikzpicture}%
+}
+
+\newcommand{\protocoloResolucion}{%
+  \begin{tikzpicture}[
+    fase/.style={draw=tinta,fill=gris!7,align=center,text width=3.65cm,
+      inner xsep=0.16cm,inner ysep=0.05cm,minimum height=0.88cm,font=\small},
+    salida/.style={draw=gris!50,fill=gris!7,align=center,text width=2.35cm,
+      inner xsep=0.12cm,inner ysep=0.06cm,minimum height=0.78cm,font=\small},
+    enlace/.style={->,draw=gris,semithick}
+  ]
+    \node[fase] (estricto) at (0,0) {{\footnotesize\textbf{Modelo estricto}}\\
+      $\max F,\ U_{\mathrm{ext}}=0$};
+    \node[fase] (primaria) at (0,-1.81) {{\footnotesize\textbf{Optimización primaria}}\\
+      $\min U_{\mathrm{ext}}$};
+    \node[fase] (secundaria) at (0,-3.62) {{\footnotesize\textbf{Optimización secundaria}}\\
+      $\max F,\ U_{\mathrm{ext}}=U_{\mathrm{ext}}^{*}$};
+    \node[salida] (sestricta) at (4.98,0) {{\footnotesize\textbf{Solución estricta}}\\validada};
+    \node[salida] (sflexible) at (4.98,-1.81) {{\footnotesize\textbf{Solución flexible}}\\validada};
+    \node[salida] (smejor) at (4.98,-3.62) {{\footnotesize\textbf{Mejor solución}}\\validada};
+    \draw[enlace] (estricto) -- (primaria);
+    \node[font=\footnotesize,anchor=west,align=left,inner sep=0pt] at (0.13,-1.005)
+      {\texttt{INFEASIBLE}};
+    \draw[enlace] (primaria) -- (secundaria);
+    \node[font=\footnotesize,anchor=west,align=left,inner sep=0pt] at (0.13,-2.715)
+      {\texttt{OPTIMAL} validado};
+    \draw[enlace] (estricto.east) -- node[above,font=\footnotesize,align=center]
+      {\texttt{OPTIMAL}\\[-1pt]\texttt{FEASIBLE}} (sestricta.west);
+    \draw[enlace] (primaria.east) -- node[above,font=\footnotesize]
+      {\texttt{FEASIBLE}} (sflexible.west);
+    \draw[enlace] (secundaria.east) -- (smejor.west);
+  \end{tikzpicture}%
+}

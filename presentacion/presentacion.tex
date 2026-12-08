@@ -1,7 +1,7 @@
 % Presentación oral, Modelos de razonamiento (MUIA, UPM), 9-dic-2026, grupo H.
 % 20 min + 5 de preguntas. Compilar desde esta carpeta:  latexmk -pdf presentacion.tex
 % Estilo sobrio a propósito: fondo blanco, sin animaciones, una idea por diapositiva, páginas numeradas.
-% Diapositivas 2-7: pendientes (marcadas con \pendiente).
+% Bloques de la exposicion identificados por los tres indices.
 % Bibliografía comentada y comprobada: bibliografia.md
 \documentclass[aspectratio=169,11pt]{beamer}
 
@@ -13,6 +13,7 @@
 \usepackage{xcolor}
 \usepackage{amsmath}
 \usepackage{appendixnumberbeamer}
+\usepackage{tikz}
 
 % ---------- Estilo ----------
 \definecolor{tinta}{HTML}{222222}
@@ -31,13 +32,27 @@
 \setbeamertemplate{footline}{\hfill{\color{gris}\scriptsize\insertframenumber\,/\,\inserttotalframenumber}\hspace{1.2em}\vspace{0.8em}}
 \newcommand{\nota}[1]{{\color{gris}\small #1}}
 
-% Marca de diapositiva pendiente. Para quitarla: borrar la línea \pendiente{...} del frame.
-\newcommand{\pendiente}[1]{%
-  \begin{center}
-    \fcolorbox{peligro}{peligro!6}{\parbox{0.8\textwidth}{\centering\vspace{0.3em}
-      {\color{peligro}\bfseries POR HACER}\\[0.4em]
-      {\color{tinta}#1}\vspace{0.3em}}}
-  \end{center}}
+% Índice compartido, con un único bloque activo por aparición.
+\newcommand{\itemIndice}[3]{%
+  \ifnum#1=#2\relax
+    {\color{black}\bfseries #2.\enspace #3}%
+  \else
+    {\color{gris}#2.\enspace #3}%
+  \fi\par\vspace{1.1em}
+}
+\newcommand{\indiceBloque}[1]{%
+  \begin{frame}{Índice}
+    \centering
+    \begin{minipage}{0.91\textwidth}
+      \raggedright
+      \Large
+      \itemIndice{#1}{1}{Planteamiento del problema}
+      \itemIndice{#1}{2}{Representación del conocimiento y razonamiento}
+      \itemIndice{#1}{3}{Demostración y evaluación experimental}
+    \end{minipage}
+  \end{frame}%
+}
+\input{figuras/esquemas.tex}
 
 \title{Colocación de sensores de alarma\\con programación con restricciones}
 \subtitle{Un modelo CP-SAT para seguridad residencial}
@@ -53,54 +68,202 @@
   \titlepage
 \end{frame}}
 
-% ============ Parte de Marcos de Miguel (2-7): pendiente ====================
+% ---------- Bloque 1 ----------
+\indiceBloque{1}
 
-% 2 -------------------------------------------------------------------------
 \begin{frame}{Descripción del problema}
-  \begin{columns}[c]
-    \column{0.55\textwidth}
-      \includegraphics[width=\linewidth]{figuras/plano_vacio.png}
-    \column{0.42\textwidth}
-      \pendiente{Descripción del problema: plano, presupuesto y kit de alarma.}
+\fontsize{10.5}{12.5}\selectfont
+¿Qué dispositivos instalar, dónde colocarlos y cómo orientarlos para proteger una vivienda con recursos limitados?
+\par\medskip
+\begin{columns}[c,onlytextwidth]
+\column{0.47\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=3.45cm,keepaspectratio]{figuras/plano_vacio.png}\par
+\nota{Estudio de 40\,m$^2$.}
+\column{0.49\textwidth}
+\centering
+\textbf{Dispositivos}\par\smallskip
+{\small\begin{tabular}{@{}lr@{}}
+\toprule Tipo & Coste de ref. \\ \midrule
+MAG -- Contacto magnético & 35,00\,€ \\
+PIR -- Detector de movimiento & 70,90\,€ \\
+PAN -- Panel central & 289,90\,€ \\
+SIR -- Sirena & 65,90\,€ \\ \bottomrule
+\end{tabular}\par}
+\smallskip\nota{Ajax \cite{ajaxcatalogo}. Precios del proyecto.}
+\end{columns}
+\par\vspace{0.65em}
+\textbf{Entradas.} Plano, catálogo, inventario y presupuestos ideal y máximo.\par\smallskip
+\textbf{Objetivo.} Optimizar protección, cobertura y coste con una instalación válida.
+\end{frame}
+
+\begin{frame}{Complejidad del problema}
+\fontsize{10.5}{12.5}\selectfont
+  \begin{columns}[T,onlytextwidth]
+    \column{0.45\textwidth}
+      \textbf{Candidatos en el estudio de 40\,m$^2$}
+      \begin{itemize}
+        \item 3 candidatos MAG
+        \item 231 candidatos PIR
+        \item 111 posiciones de panel PAN
+        \item 78 posiciones de sirena SIR
+      \end{itemize}
+      \vspace{0.85em}{\centering\large\bfseries 423 decisiones binarias\par}\vspace{0.45em}
+      \[
+        2^{423}\approx 2{,}17\cdot 10^{127}
+      \]
+      {\centering\nota{Asignaciones brutas}\par}
+    \column{0.50\textwidth}
+      \textbf{Decisiones acopladas}
+      \begin{itemize}
+        \item Selección simultánea de dispositivos, posiciones y orientaciones.
+        \item Solapamiento entre sectores de cobertura.
+        \item Conectividad dependiente del panel seleccionado.
+        \item Inventario y presupuesto compartidos.
+      \end{itemize}
+  \end{columns}
+  \vspace{0.8em}
+  \nota{Problemas relacionados: cobertura máxima con presupuesto \cite{khuller} y galería de arte \cite{leelin}.}
+\end{frame}
+
+% ---------- Bloque 2 ----------
+\indiceBloque{2}
+
+\begin{frame}{Modelización mediante restricciones}
+\fontsize{10.5}{12.5}\selectfont
+\begin{columns}[c,onlytextwidth]
+    \column{0.43\textwidth}
+      \textbf{Optimización con restricciones}\par (COP)
+      \par\vspace{0.65em} $\mathcal M=\langle X,D,\mathcal C,f\rangle$\par\medskip
+      {\renewcommand{\arraystretch}{1.13}\begin{tabular}{@{}ll@{}}
+        $X$ & Variables \\
+        $D$ & Dominios \\
+        $\mathcal C$ & Restricciones \\
+        $f$ & Objetivo
+      \end{tabular}}
+      \par\medskip $x_q\in\{0,1\}$\par\smallskip
+      Seleccionar o no el candidato $q$.\par\medskip
+      \textbf{CP-SAT recibe el COP.}\par
+      \nota{OR-Tools \cite{cpsat}.}
+    \column{0.54\textwidth}
+      \centering\flujoCOP
   \end{columns}
 \end{frame}
 
-% 3 -------------------------------------------------------------------------
-\begin{frame}{Complejidad del problema}
-  \vspace{2em}
-  \pendiente{Dificultad: candidatos, radio, falsas alarmas, presupuesto.\\
-    \nota{Citas sugeridas: NP-difícil \cite{leelin}, \cite{feige}.}}
+\begin{frame}{Representación espacial y candidatos}
+\fontsize{10.5}{12.5}\selectfont
+\begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+      \centering\textbf{Dominio físico}\par\medskip
+      \dominioFisico
+    \column{0.32\textwidth}
+      \centering\textbf{Discretización}\par\medskip
+      \dominioDiscreto\par\smallskip
+      {\small Celdas: 0,5\,m. Montaje: 0,25\,m. Giros: $45^\circ$.}
+    \column{0.32\textwidth}
+      \textbf{Candidatos}\par\medskip
+      \textbf{MAG}: abertura.\par\vspace{0.55em}
+      \textbf{PAN}: centro libre ordinario.\par\vspace{0.55em}
+      \textbf{SIR}: montaje mural.\par\vspace{0.55em}
+      \textbf{PIR}: mural y orientación admisible.
+  \end{columns}
+  \medskip
+  \[q=(\text{tipo},\text{posición},\text{orientación})\]
+  \centering\nota{Orientación solo para PIR.}\par
+  
 \end{frame}
 
-% 4 -------------------------------------------------------------------------
-\begin{frame}{Razonamiento con restricciones}
-  \vspace{2em}
-  \pendiente{Formulación como COP y por qué CP-SAT.\\
-    \nota{Citas sugeridas: \cite{rossi}, \cite{lcg}, \cite{cpsat}.}}
+\begin{frame}{Modelización de cobertura y conectividad}
+\fontsize{10.5}{12.5}\selectfont
+\begin{columns}[T,onlytextwidth]
+    \column{0.47\textwidth}
+      \textbf{Cobertura del PIR}\par\smallskip
+      \centering\sectorPIR\par
+      \nota{MotionProtect: 12\,m, $88{,}5^\circ$ \cite{ajaxmotion}.}\par\medskip
+      
+    \column{0.49\textwidth}
+      \textbf{Exclusión térmica}\par\smallskip
+      Se descartan PIR que ven un radiador o una ventana soleada \cite{ajaxtemp}.\par\medskip
+      \textbf{Conectividad con el panel}
+      \[\begin{gathered}d_{\rm eff}=d_{\rm eucl}+\lambda N_m\\[4pt]d_{\rm eff}\le R_{\rm RF}\end{gathered}\]
+      $\lambda=3$\,m por tramo de muro; $R_{\rm RF}=15$\,m.\par
+      \nota{Hipótesis propias sin calibrar.}\par\smallskip
+      $\mathcal P(q)$: paneles compatibles con $q$.
+  \end{columns}
+  \medskip
+  \centering\textbf{Cobertura y compatibilidad precalculadas.}
 \end{frame}
 
-% 5 -------------------------------------------------------------------------
-\begin{frame}{Representación del conocimiento}
-  \vspace{2em}
-  \pendiente{Rejilla, candidatos, cobertura y radio.\\
-    \nota{Citas sugeridas: rejilla \cite{horster}, pérdida por muro \cite{motley}.}}
+\begin{frame}{Restricciones y relaciones del modelo}
+\fontsize{10.5}{12.5}\selectfont
+\begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      \centering\textbf{Infraestructura y recursos}\par\smallskip
+      \setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}\setlength{\abovedisplayshortskip}{5pt}\setlength{\belowdisplayshortskip}{5pt}
+      $s_j=\sum_{q\in Q_j}x_q$: cantidad de tipo $j$.
+      \[\begin{gathered}s_{\rm PAN}=1,\quad s_{\rm SIR}\ge1\\[3pt]s_{\rm MAG}+s_{\rm PIR}\ge1\end{gathered}\]
+      \par\smallskip $s_j\le I_j$ (inventario).\par
+      \[K=\sum_j k_js_j\le B_{\max}\]
+      $s_{\rm MAG}+s_{\rm PIR}+s_{\rm SIR}\le L_{\rm PAN}$
+    \column{0.48\textwidth}
+      \textbf{Conectividad}
+      \[x_q\le\sum_{p\in\mathcal P(q)}x_p\]
+      {\fontsize{9.5}{11}\selectfont Cada periférico requiere un panel compatible.\par}\medskip
+      \textbf{Cobertura}
+      \[\begin{gathered}n_t=\sum_{q\in Q_{\rm PIR}}a_{qt}x_q\\[4pt]c_t\le n_t\le M_tc_t\end{gathered}\]
+      $c_t=1$ si algún PIR cubre $t$; $M_t$ acota $n_t$.
+  \end{columns}
+  \par\medskip\nota{Protección exterior: solo se flexibiliza si el modelo estricto es infactible.}
 \end{frame}
 
-% 6 -------------------------------------------------------------------------
-\begin{frame}{Restricciones}
-  \vspace{2em}
-  \pendiente{Restricciones duras del modelo.}
-\end{frame}
-
-% 7 -------------------------------------------------------------------------
 \begin{frame}{Función objetivo}
-  \vspace{2em}
-  \pendiente{Objetivo lexicográfico y protocolo E1–E3.}
+  \textbf{Prioridad exterior}
+  \[
+    \min U_{\mathrm{ext}}=\sum_{a\in A_{\mathrm{ext}}}(1-b_a).
+  \]
+  \(b_a\) indica si la abertura física \(a\) queda protegida por su MAG.
+  \vspace{0.8em}
+
+  \textbf{Función secundaria}
+  \[
+    \max F=1000C+8000P_{\mathrm{int}}-2K-E.
+  \]
+  \begin{itemize}
+    \item \(C=\sum_t c_t\) cuenta las celdas únicas cubiertas.
+    \item \(P_{\mathrm{int}}\) cuenta las aberturas interiores protegidas.
+    \item \(K\) es el coste total y \(E=\max(0,K-B_{\mathrm{ideal}})\) el exceso, en céntimos.
+  \end{itemize}
+  \vspace{0.45em}
+  \nota{Los pesos son preferencias configurables del proyecto, pendientes de calibración.}
 \end{frame}
 
-% ============ Parte de Guillermo Franco (8-16) ======================
+\begin{frame}{Estrategia de resolución y garantías}
+\fontsize{10.5}{12.5}\selectfont
+\begin{columns}[c,onlytextwidth]
+    \column{0.63\textwidth}
+      \centering{\small Resolución CP-SAT en cada etapa}\par\smallskip\protocoloResolucion\par\medskip
+      $\min_{\rm lex}(U_{\rm ext},-F)$
+    \column{0.34\textwidth}
+      \textbf{Estados del solver}\par\medskip
+      {\small
+      \texttt{OPTIMAL}: óptimo probado.\par\smallskip
+      \texttt{FEASIBLE}: factible.\par\smallskip
+      \texttt{INFEASIBLE}: inviable.\par\smallskip
+      \texttt{UNKNOWN}: inconcluyente.\par\smallskip
+      \texttt{MODEL\_INVALID}: error.\par}
+      \medskip
+      \textbf{Validación independiente}\par\smallskip
+      {\small Comprueba restricciones y métricas.}
+  \end{columns}
+  \medskip
+  \nota{30\,s compartidos tras el precálculo. Garantías del modelo, no certificación física.}
+\end{frame}
 
-% 8 -------------------------------------------------------------------------
+% ---------- Bloque 3 ----------
+\indiceBloque{3}
+
+% ============ Parte de Guillermo Franco ============================
+
 \begin{frame}{Demo}
   \centering
   \vspace{1em}
@@ -114,7 +277,6 @@
   \end{tabular}
 \end{frame}
 
-% 9 -------------------------------------------------------------------------
 \begin{frame}{Soluciones óptimas con 450\,€ y 600\,€}
   \begin{columns}[c]
     \column{0.49\textwidth}
@@ -128,14 +290,12 @@
   \end{columns}
 \end{frame}
 
-% 10 ------------------------------------------------------------------------
 \begin{frame}{Aberturas protegidas en función del presupuesto}
   \centering
   \includegraphics[height=0.72\textheight]{../soluciones/comparacion/estudio_proteccion.png}\\
   \nota{Mínimo: panel 289,90\,€ + sirena 65,90\,€ + un contacto 35\,€ = 390,80\,€}
 \end{frame}
 
-% 11 ------------------------------------------------------------------------
 \begin{frame}{Garantías de aproximación del algoritmo voraz}
   \begin{itemize}
     \item Cobertura máxima con presupuesto: NP-difícil \cite{feige}
@@ -153,7 +313,6 @@
   \nota{Sin garantía teórica, la calidad del voraz solo se puede medir frente al óptimo: por eso lo comparamos con CP-SAT.}
 \end{frame}
 
-% 12 ------------------------------------------------------------------------
 \begin{frame}{Comparación con algoritmos voraces}
   \small
   \centering
@@ -177,7 +336,6 @@
   \nota{Voraces propios como línea base. Planos de prueba sintéticos, solo para medir escala.}
 \end{frame}
 
-% 13 ------------------------------------------------------------------------
 \begin{frame}{Escalabilidad}
   \centering
   \begin{tabular}{@{}lrrr@{}}
@@ -197,7 +355,6 @@
   \end{itemize}
 \end{frame}
 
-% 14 ------------------------------------------------------------------------
 \begin{frame}{Trabajo relacionado}
   \footnotesize
   \centering
@@ -221,7 +378,6 @@
   \nota{Búsqueda no exhaustiva, 8-dic-2026.}
 \end{frame}
 
-% 15 ------------------------------------------------------------------------
 \begin{frame}{Conclusiones y limitaciones}
   \begin{columns}[t]
     \column{0.52\textwidth}
@@ -243,7 +399,6 @@
   \end{columns}
 \end{frame}
 
-% 17-18 ---------------------------------------------------------------------
 \begin{frame}[allowframebreaks]{Referencias}
   \scriptsize
   \begin{thebibliography}{99}
@@ -279,6 +434,16 @@
       \emph{ACM SenSys '03}, 28--39, 2003. doi:10.1145/958491.958496
     \bibitem{wang11} B.~Wang. Coverage problems in sensor networks: a survey. \emph{ACM Computing Surveys} 43(4), 2011. doi:10.1145/1978802.1978811
     \bibitem{en50131} CENELEC. EN 50131-2-2:2021. Alarm systems -- Intrusion and hold-up systems -- Part 2-2: Requirements for passive infrared detectors. 2021.
+    \bibitem{ajaxcatalogo} Ajax Systems. \emph{Catálogo de productos}.
+      Fichas de DoorProtect Jeweller, MotionProtect Jeweller, Hub 2 y HomeSiren Jeweller.
+      \href{https://ajax.systems/es/products/}{Ajax Systems}.
+    \bibitem{ajaxmotion} Ajax Systems. \emph{MotionProtect Jeweller user manual}.
+      Actualizado el 6 de noviembre de 2026.
+      \href{https://ajax.systems/support/manuals/motionprotect/}{Manual de instalación}.
+      \href{https://ajax.systems/es/products/specs/motionprotect-jeweller/}{Ficha técnica}.
+    \bibitem{ajaxtemp} Ajax Systems. \emph{What is temperature compensation in motion detectors?}
+      Actualizado el 24 de septiembre de 2024.
+      \href{https://ajax.systems/support/posts/what-is-temperature-compensation/}{Ajax Systems Support}.
   \end{thebibliography}
 \end{frame}
 
