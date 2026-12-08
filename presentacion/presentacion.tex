@@ -1,0 +1,304 @@
+% Presentación oral, Modelos de razonamiento (MUIA, UPM), 9-dic-2026, grupo H.
+% 20 min + 5 de preguntas. Compilar desde esta carpeta:  latexmk -pdf presentacion.tex
+% Estilo sobrio a propósito: fondo blanco, sin animaciones, una idea por diapositiva, páginas numeradas.
+% Diapositivas 2-7: pendientes (marcadas con \pendiente).
+% Bibliografía comentada y comprobada: bibliografia.md
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{appendixnumberbeamer}
+
+% ---------- Estilo ----------
+\definecolor{tinta}{HTML}{222222}
+\definecolor{gris}{HTML}{6B6B6B}
+\definecolor{acento}{HTML}{0072B2}   % azul del PIR en la app
+\definecolor{peligro}{HTML}{D7191C}  % rojo de "sin proteger" en la app
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=tinta,bg=white}
+\setbeamercolor{frametitle}{fg=tinta,bg=white}
+\setbeamercolor{title}{fg=tinta}
+\setbeamercolor{structure}{fg=acento}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{frametitle}{\vspace{0.6em}\insertframetitle\par\vspace{-0.2em}{\color{gris!40}\rule{\linewidth}{0.4pt}}}
+\setbeamertemplate{itemize items}{\color{gris}\textbullet}
+\setbeamertemplate{footline}{\hfill{\color{gris}\scriptsize\insertframenumber\,/\,\inserttotalframenumber}\hspace{1.2em}\vspace{0.8em}}
+\newcommand{\nota}[1]{{\color{gris}\small #1}}
+
+% Marca de diapositiva pendiente. Para quitarla: borrar la línea \pendiente{...} del frame.
+\newcommand{\pendiente}[1]{%
+  \begin{center}
+    \fcolorbox{peligro}{peligro!6}{\parbox{0.8\textwidth}{\centering\vspace{0.3em}
+      {\color{peligro}\bfseries POR HACER}\\[0.4em]
+      {\color{tinta}#1}\vspace{0.3em}}}
+  \end{center}}
+
+\title{Colocación de sensores de alarma\\con programación con restricciones}
+\subtitle{Un modelo CP-SAT para seguridad residencial}
+\author{Marcos de Miguel \quad·\quad Guillermo Franco}
+\institute{Modelos de razonamiento · Máster en Inteligencia Artificial · UPM}
+\date{9 de diciembre de 2026 · Grupo H}
+
+\begin{document}
+
+% 1 -------------------------------------------------------------------------
+{\setbeamertemplate{footline}{}
+\begin{frame}
+  \titlepage
+\end{frame}}
+
+% ============ Parte de Marcos de Miguel (2-7): pendiente ====================
+
+% 2 -------------------------------------------------------------------------
+\begin{frame}{Descripción del problema}
+  \begin{columns}[c]
+    \column{0.55\textwidth}
+      \includegraphics[width=\linewidth]{figuras/plano_vacio.png}
+    \column{0.42\textwidth}
+      \pendiente{Descripción del problema: plano, presupuesto y kit de alarma.}
+  \end{columns}
+\end{frame}
+
+% 3 -------------------------------------------------------------------------
+\begin{frame}{Complejidad del problema}
+  \vspace{2em}
+  \pendiente{Dificultad: candidatos, radio, falsas alarmas, presupuesto.\\
+    \nota{Citas sugeridas: NP-difícil \cite{leelin}, \cite{feige}.}}
+\end{frame}
+
+% 4 -------------------------------------------------------------------------
+\begin{frame}{Razonamiento con restricciones}
+  \vspace{2em}
+  \pendiente{Formulación como COP y por qué CP-SAT.\\
+    \nota{Citas sugeridas: \cite{rossi}, \cite{lcg}, \cite{cpsat}.}}
+\end{frame}
+
+% 5 -------------------------------------------------------------------------
+\begin{frame}{Representación del conocimiento}
+  \vspace{2em}
+  \pendiente{Rejilla, candidatos, cobertura y radio.\\
+    \nota{Citas sugeridas: rejilla \cite{horster}, pérdida por muro \cite{motley}.}}
+\end{frame}
+
+% 6 -------------------------------------------------------------------------
+\begin{frame}{Restricciones}
+  \vspace{2em}
+  \pendiente{Restricciones duras del modelo.}
+\end{frame}
+
+% 7 -------------------------------------------------------------------------
+\begin{frame}{Función objetivo}
+  \vspace{2em}
+  \pendiente{Objetivo lexicográfico y protocolo E1–E3.}
+\end{frame}
+
+% ============ Parte de Guillermo Franco (8-16) ======================
+
+% 8 -------------------------------------------------------------------------
+\begin{frame}{Demo}
+  \centering
+  \vspace{1em}
+  {\Large\texttt{colocacion-sensores.streamlit.app}}
+  \vspace{1.5em}
+
+  \begin{tabular}{@{}rl@{}}
+    360\,€ & no hay instalación posible, y el solver lo demuestra \\
+    450\,€ & 2 de 3 aberturas, sin PIR \\
+    600\,€ & 3 de 3 aberturas y 93\,\% de la superficie cubierta \\
+  \end{tabular}
+\end{frame}
+
+% 9 -------------------------------------------------------------------------
+\begin{frame}{Soluciones óptimas con 450\,€ y 600\,€}
+  \begin{columns}[c]
+    \column{0.49\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figuras/solucion_450.png}\\
+      \nota{450\,€: falta un contacto}
+    \column{0.49\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figuras/solucion_600.png}\\
+      \nota{600\,€: todo protegido, PIR en diagonal}
+  \end{columns}
+\end{frame}
+
+% 10 ------------------------------------------------------------------------
+\begin{frame}{Aberturas protegidas en función del presupuesto}
+  \centering
+  \includegraphics[height=0.72\textheight]{../soluciones/comparacion/estudio_proteccion.png}\\
+  \nota{Mínimo: panel 289,90\,€ + sirena 65,90\,€ + un contacto 35\,€ = 390,80\,€}
+\end{frame}
+
+% 11 ------------------------------------------------------------------------
+\begin{frame}{Garantías de aproximación del algoritmo voraz}
+  \begin{itemize}
+    \item Cobertura máxima con presupuesto: NP-difícil \cite{feige}
+    \item El voraz alcanza el 63\,\% del óptimo ($1-1/e$) \cite{nemhauser}\\
+          \nota{solo si el objetivo es monótono y submodular y se eligen $k$ elementos}
+    \item Con costes, el voraz «cobertura por euro» por sí solo no tiene garantía \cite{khuller}
+  \end{itemize}
+  \vspace{0.6em}
+  Nuestro problema rompe esas condiciones:
+  \begin{itemize}
+    \item $F$ no es monótono: añadir un sensor puede bajar $F$ por su coste
+    \item Radio al panel, inventario y prioridad de las aberturas exteriores
+  \end{itemize}
+  \vspace{0.4em}
+  \nota{Sin garantía teórica, la calidad del voraz solo se puede medir frente al óptimo: por eso lo comparamos con CP-SAT.}
+\end{frame}
+
+% 12 ------------------------------------------------------------------------
+\begin{frame}{Comparación con algoritmos voraces}
+  \small
+  \centering
+  \begin{tabular}{@{}lrccc@{}}
+    \toprule
+    Plano & Candidatos & Voraz clásico & Voraz «protección» & CP-SAT \\
+    \midrule
+    Estudio 40\,m$^2$ & 423 & \textcolor{peligro}{0 de 3} (500\,€) & igual que CP-SAT & 3 de 3 \\
+    Piso de prueba $\sim$100\,m$^2$ & 1\,756 & \textcolor{peligro}{1 de 6} (700\,€) & $F$ $-$3\,000 & 6 de 6 \\
+    Casa de prueba $\sim$200\,m$^2$ & 3\,461 & \textcolor{peligro}{5 de 8} (1\,100\,€) & $F$ $-$4\,000 & 7 de 8 \\
+    \bottomrule
+  \end{tabular}\\[0.3em]
+  \nota{Aberturas exteriores protegidas con el mismo presupuesto.}
+  \vspace{1em}
+
+  \begin{itemize}
+    \item El voraz clásico compra cobertura y deja puertas abiertas
+    \item El voraz con buena prioridad se acerca, pero fija el panel al principio y no rectifica
+    \item Solo CP-SAT sabe si su solución es la mejor
+  \end{itemize}
+  \nota{Voraces propios como línea base. Planos de prueba sintéticos, solo para medir escala.}
+\end{frame}
+
+% 13 ------------------------------------------------------------------------
+\begin{frame}{Escalabilidad}
+  \centering
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    & Candidatos & Geometría & CP-SAT \\
+    \midrule
+    Estudio 40\,m$^2$ & 423 & 0,8\,s & 0,1--0,4\,s \\
+    Piso de prueba $\sim$100\,m$^2$ & 1\,756 & 12\,s & $\sim$3\,s \\
+    Casa de prueba $\sim$200\,m$^2$ & 3\,461 & 63\,s & $\sim$17\,s \\
+    \bottomrule
+  \end{tabular}
+  \vspace{1.2em}
+
+  \begin{itemize}
+    \item El cuello de botella es la geometría (visibilidad y radio), no el solver
+    \item Para un problema que se resuelve una vez por vivienda, segundos es aceptable
+  \end{itemize}
+\end{frame}
+
+% 14 ------------------------------------------------------------------------
+\begin{frame}{Trabajo relacionado}
+  \footnotesize
+  \centering
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Trabajo & Qué coloca y cómo & Qué no modela \\
+    \midrule
+    Hörster y Lienhart 2006 \cite{horster} & cámaras orientadas, prog. entera & radio, coste por tipo \\
+    Erdem y Sclaroff 2006 \cite{erdem} & cámaras en planta con obstáculos & radio, falsas alarmas \\
+    Zhao et al.\ 2008 \cite{zhao} & cámaras; exacto frente a voraz & radio, presupuesto \\
+    Fanti et al.\ 2016, 2018 \cite{fanti16,fanti18} & PIR en vivienda, prog. entera & intrusión, radio \\
+    Thomas et al.\ 2016 \cite{thomas} & sensores de movimiento, genético & optimalidad \\
+    Wang et al.\ 2003 \cite{wang03} & red inalámbrica con conectividad & orientación, coste \\
+    \bottomrule
+  \end{tabular}
+  \vspace{1em}
+
+  \raggedright
+  \textbf{Lo que no hemos encontrado publicado:} un único modelo con kit comercial heterogéneo,
+  radio en estrella con pérdida por muro \cite{motley}, exclusión térmica y prioridad lexicográfica.\\
+  \nota{Búsqueda no exhaustiva, 8-dic-2026.}
+\end{frame}
+
+% 15 ------------------------------------------------------------------------
+\begin{frame}{Conclusiones y limitaciones}
+  \begin{columns}[t]
+    \column{0.52\textwidth}
+      \textbf{Conclusiones}
+      \begin{enumerate}
+        \item Colocar una alarma se expresa como un COP con reglas del dominio legibles
+        \item CP-SAT nunca es peor que los voraces y en viviendas grandes es mejor
+        \item Demuestra optimalidad e imposibilidad
+        \item Coste: segundos de cálculo
+      \end{enumerate}
+    \column{0.44\textwidth}
+      \textbf{Limitaciones}
+      \begin{itemize}
+        \item PIR binario, sin probabilidad de detección \cite{wang11}
+        \item Radio lineal, igual para todo muro \cite{motley}
+        \item Regla térmica heurística, no los ensayos de EN~50131-2-2 \cite{en50131}
+        \item Óptimo sobre la rejilla, no sobre el plano continuo
+      \end{itemize}
+  \end{columns}
+\end{frame}
+
+% 17-18 ---------------------------------------------------------------------
+\begin{frame}[allowframebreaks]{Referencias}
+  \scriptsize
+  \begin{thebibliography}{99}
+    \setbeamertemplate{bibliography item}[text]
+    \bibitem{leelin} D.~T.~Lee, A.~K.~Lin. Computational complexity of art gallery problems.
+      \emph{IEEE Trans.\ Information Theory} 32(2):276--282, 1986. doi:10.1109/TIT.1986.1057165
+    \bibitem{feige} U.~Feige. A threshold of $\ln n$ for approximating set cover.
+      \emph{Journal of the ACM} 45(4):634--652, 1998. doi:10.1145/285055.285059
+    \bibitem{rossi} F.~Rossi, P.~van Beek, T.~Walsh (eds.). \emph{Handbook of Constraint Programming}. Elsevier, 2006.
+    \bibitem{lcg} O.~Ohrimenko, P.~J.~Stuckey, M.~Codish. Propagation via lazy clause generation.
+      \emph{Constraints} 14(3):357--391, 2009. doi:10.1007/s10601-008-9064-x
+    \bibitem{cpsat} L.~Perron, F.~Didier, S.~Gay. The CP-SAT-LP solver. \emph{CP 2023}, LIPIcs 280, 3:1--3:2, 2023.
+      doi:10.4230/LIPIcs.CP.2023.3. Software: Google OR-Tools v9.15.
+    \bibitem{horster} E.~Hörster, R.~Lienhart. On the optimal placement of multiple visual sensors.
+      \emph{ACM VSSN '06}, 111--120, 2006. doi:10.1145/1178782.1178800
+    \bibitem{motley} A.~J.~Motley, J.~M.~P.~Keenan. Personal communication radio coverage in buildings at 900\,MHz and 1700\,MHz.
+      \emph{Electronics Letters} 24(12):763--764, 1988. doi:10.1049/el:19880515
+    \bibitem{nemhauser} G.~L.~Nemhauser, L.~A.~Wolsey, M.~L.~Fisher. An analysis of approximations for maximizing submodular set functions---I.
+      \emph{Mathematical Programming} 14:265--294, 1978. doi:10.1007/BF01588971
+    \bibitem{khuller} S.~Khuller, A.~Moss, J.~Naor. The budgeted maximum coverage problem.
+      \emph{Information Processing Letters} 70(1):39--45, 1999. doi:10.1016/S0020-0190(99)00031-9
+    \bibitem{erdem} U.~M.~Erdem, S.~Sclaroff. Automated camera layout to satisfy task-specific and floor plan-specific coverage requirements.
+      \emph{Computer Vision and Image Understanding} 103(3):156--169, 2006. doi:10.1016/j.cviu.2006.06.005
+    \bibitem{zhao} J.~Zhao, S.-C.~Cheung, T.~Nguyen. Optimal camera network configurations for visual tagging.
+      \emph{IEEE J.\ Selected Topics in Signal Processing} 2(4):464--479, 2008. doi:10.1109/JSTSP.2008.2001430
+    \bibitem{fanti16} M.~P.~Fanti, M.~Roccotelli, J.-J.~Lesage, G.~Faraut. Motion detector placement optimization in smart homes for inhabitant location tracking.
+      \emph{IEEE ETFA 2016}, 1--6. doi:10.1109/ETFA.2016.7733558
+    \bibitem{fanti18} M.~P.~Fanti, G.~Faraut, J.-J.~Lesage, M.~Roccotelli. An integrated framework for binary sensor placement and inhabitants location tracking.
+      \emph{IEEE Trans.\ Systems, Man, and Cybernetics: Systems} 48(1):154--160, 2018. doi:10.1109/TSMC.2016.2597699
+    \bibitem{thomas} B.~L.~Thomas, A.~S.~Crandall, D.~J.~Cook. A genetic algorithm approach to motion sensor placement in smart environments.
+      \emph{J.\ Reliable Intelligent Environments} 2(1):3--16, 2016. doi:10.1007/s40860-015-0015-1
+    \bibitem{wang03} X.~Wang, G.~Xing, Y.~Zhang, C.~Lu, R.~Pless, C.~Gill. Integrated coverage and connectivity configuration in wireless sensor networks.
+      \emph{ACM SenSys '03}, 28--39, 2003. doi:10.1145/958491.958496
+    \bibitem{wang11} B.~Wang. Coverage problems in sensor networks: a survey. \emph{ACM Computing Surveys} 43(4), 2011. doi:10.1145/1978802.1978811
+    \bibitem{en50131} CENELEC. EN 50131-2-2:2021. Alarm systems -- Intrusion and hold-up systems -- Part 2-2: Requirements for passive infrared detectors. 2021.
+  \end{thebibliography}
+\end{frame}
+
+% ---------- Reserva para preguntas ----------
+\appendix
+\begin{frame}{Reserva: orientación diagonal del PIR}
+  \begin{itemize}
+    \item Desde una esquina, a 45°, el cono de 88,5° abarca casi toda la habitación
+    \item Las esquinas que miran al radiador o a la ventana soleada se descartan (restricción térmica)
+    \item En el estudio: 1 PIR en una esquina, junto a la ventana soleada, cubre 104 de 112 celdas
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Reserva: validación de resultados}
+  \begin{itemize}
+    \item El solver publica instalación, valor objetivo y cota
+    \item Un evaluador independiente reconstruye cobertura, coste, radio y restricciones a partir de la instalación
+    \item Se comprueba la coherencia entre etapas y garantías antes de mostrar el resultado
+    \item 140 pruebas automáticas
+  \end{itemize}
+\end{frame}
+
+\end{document}
