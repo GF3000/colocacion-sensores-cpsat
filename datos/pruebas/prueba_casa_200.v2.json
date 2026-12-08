@@ -1,0 +1,174 @@
+{
+ "version": "2",
+ "escenario": "prueba_casa_200",
+ "plano": "planos/pruebas/prueba_casa_200.txt",
+ "catalogo": "datos/catalogo_ajax.json",
+ "aberturas": [
+  {
+   "id": "ventana_1",
+   "tipo": "ventana",
+   "clase": "exterior",
+   "celdas": [
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     11
+    ]
+   ],
+   "lado": "sur"
+  },
+  {
+   "id": "ventana_2",
+   "tipo": "ventana",
+   "clase": "exterior",
+   "celdas": [
+    [
+     0,
+     35
+    ],
+    [
+     0,
+     36
+    ]
+   ],
+   "lado": "sur"
+  },
+  {
+   "id": "ventana_3",
+   "tipo": "ventana",
+   "clase": "exterior",
+   "celdas": [
+    [
+     3,
+     0
+    ],
+    [
+     4,
+     0
+    ]
+   ],
+   "lado": "este"
+  },
+  {
+   "id": "ventana_4",
+   "tipo": "ventana",
+   "clase": "exterior",
+   "celdas": [
+    [
+     3,
+     50
+    ],
+    [
+     4,
+     50
+    ]
+   ],
+   "lado": "oeste"
+  },
+  {
+   "id": "ventana_soleada_5",
+   "tipo": "ventana_soleada",
+   "clase": "exterior",
+   "celdas": [
+    [
+     15,
+     5
+    ],
+    [
+     15,
+     6
+    ]
+   ],
+   "lado": "norte"
+  },
+  {
+   "id": "ventana_6",
+   "tipo": "ventana",
+   "clase": "exterior",
+   "celdas": [
+    [
+     15,
+     14
+    ],
+    [
+     15,
+     15
+    ]
+   ],
+   "lado": "norte"
+  },
+  {
+   "id": "ventana_soleada_7",
+   "tipo": "ventana_soleada",
+   "clase": "exterior",
+   "celdas": [
+    [
+     15,
+     30
+    ],
+    [
+     15,
+     31
+    ]
+   ],
+   "lado": "norte"
+  },
+  {
+   "id": "ventana_8",
+   "tipo": "ventana",
+   "clase": "exterior",
+   "celdas": [
+    [
+     15,
+     39
+    ],
+    [
+     15,
+     40
+    ]
+   ],
+   "lado": "norte"
+  }
+ ],
+ "recursos": {
+  "ideal_centimos": 150000,
+  "maximo_centimos": 150000,
+  "inventario": {
+   "MAG": 16,
+   "PIR": 8,
+   "PAN": 1,
+   "SIR": 1
+  }
+ },
+ "modelo": {
+  "celda_m": 0.5,
+  "unidad_m": 0.25,
+  "orientaciones_deg": [
+   0,
+   45,
+   90,
+   135,
+   180,
+   225,
+   270,
+   315
+  ],
+  "rf_m": 15,
+  "perdida_m_por_tramo": 3,
+  "distancia_minima_pir_pan_m": 1,
+  "pesos": {
+   "cobertura": 1000,
+   "interiores": 8000,
+   "coste": 2,
+   "exceso": 1
+  }
+ },
+ "resolucion": {
+  "limite_s": 30,
+  "semilla": 42,
+  "trabajadores": 1
+ }
+}

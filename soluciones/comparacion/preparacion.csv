@@ -1,0 +1,4 @@
+escenario,plano_de_prueba,celdas_objetivo,candidatos,preparacion_s
+estudio_40,False,112,423,0.76
+prueba_piso_100,True,302,1756,11.77
+prueba_casa_200,True,606,3461,63.05

@@ -1,0 +1,94 @@
+escenario,plano_de_prueba,presupuesto_eur,metodo,resultado,exteriores_protegidas,exteriores_total,objetivo_F,coste_eur,cobertura_pct,tiempo_s,garantia
+estudio_40,False,350,cpsat,infactibilidad_demostrada,,,,,,0.242,infactibilidad demostrada
+estudio_40,False,350,voraz_proteccion,sin_instalacion,,,,,,0.046,
+estudio_40,False,350,voraz_cobertura,sin_instalacion,,,,,,0.049,
+estudio_40,False,375,cpsat,infactibilidad_demostrada,,,,,,0.213,infactibilidad demostrada
+estudio_40,False,375,voraz_proteccion,sin_instalacion,,,,,,0.049,
+estudio_40,False,375,voraz_cobertura,sin_instalacion,,,,,,0.049,
+estudio_40,False,400,cpsat,instalacion_disponible,1,3,-78160,390.8,0.0,0.371,óptimo lexicográfico
+estudio_40,False,400,voraz_proteccion,instalacion_disponible,1,3,-78160,390.8,0.0,0.049,
+estudio_40,False,400,voraz_cobertura,instalacion_disponible,1,3,-78160,390.8,0.0,0.05,
+estudio_40,False,425,cpsat,instalacion_disponible,1,3,-78160,390.8,0.0,0.362,óptimo lexicográfico
+estudio_40,False,425,voraz_proteccion,instalacion_disponible,1,3,-78160,390.8,0.0,0.061,
+estudio_40,False,425,voraz_cobertura,instalacion_disponible,1,3,-78160,390.8,0.0,0.055,
+estudio_40,False,450,cpsat,instalacion_disponible,2,3,-85160,425.8,0.0,0.393,óptimo lexicográfico
+estudio_40,False,450,voraz_proteccion,instalacion_disponible,2,3,-85160,425.8,0.0,0.047,
+estudio_40,False,450,voraz_cobertura,instalacion_disponible,0,3,18660,426.7,92.9,0.054,
+estudio_40,False,475,cpsat,instalacion_disponible,3,3,-92160,460.8,0.0,0.12,óptimo
+estudio_40,False,475,voraz_proteccion,instalacion_disponible,3,3,-92160,460.8,0.0,0.05,
+estudio_40,False,475,voraz_cobertura,instalacion_disponible,1,3,11660,461.7,92.9,0.054,
+estudio_40,False,500,cpsat,instalacion_disponible,3,3,-92160,460.8,0.0,0.116,óptimo
+estudio_40,False,500,voraz_proteccion,instalacion_disponible,3,3,-92160,460.8,0.0,0.051,
+estudio_40,False,500,voraz_cobertura,instalacion_disponible,0,3,8480,497.6,96.4,0.059,
+estudio_40,False,525,cpsat,instalacion_disponible,3,3,-92160,460.8,0.0,0.115,óptimo
+estudio_40,False,525,voraz_proteccion,instalacion_disponible,3,3,-92160,460.8,0.0,0.048,
+estudio_40,False,525,voraz_cobertura,instalacion_disponible,0,3,8480,497.6,96.4,0.058,
+estudio_40,False,550,cpsat,instalacion_disponible,3,3,-2340,531.7,92.9,0.159,óptimo
+estudio_40,False,550,voraz_proteccion,instalacion_disponible,3,3,-2340,531.7,92.9,0.054,
+estudio_40,False,550,voraz_cobertura,instalacion_disponible,1,3,1480,532.6,96.4,0.056,
+estudio_40,False,575,cpsat,instalacion_disponible,3,3,-2340,531.7,92.9,0.157,óptimo
+estudio_40,False,575,voraz_proteccion,instalacion_disponible,3,3,-2340,531.7,92.9,0.054,
+estudio_40,False,575,voraz_cobertura,instalacion_disponible,2,3,-5520,567.6,96.4,0.06,
+estudio_40,False,600,cpsat,instalacion_disponible,3,3,-2340,531.7,92.9,0.157,óptimo
+estudio_40,False,600,voraz_proteccion,instalacion_disponible,3,3,-2340,531.7,92.9,0.054,
+estudio_40,False,600,voraz_cobertura,instalacion_disponible,2,3,-5520,567.6,96.4,0.056,
+estudio_40,False,625,cpsat,instalacion_disponible,3,3,-2340,531.7,92.9,0.301,óptimo
+estudio_40,False,625,voraz_proteccion,instalacion_disponible,3,3,-2340,531.7,92.9,0.056,
+estudio_40,False,625,voraz_cobertura,instalacion_disponible,3,3,-12520,602.6,96.4,0.057,
+estudio_40,False,650,cpsat,instalacion_disponible,3,3,-2340,531.7,92.9,0.284,óptimo
+estudio_40,False,650,voraz_proteccion,instalacion_disponible,3,3,-2340,531.7,92.9,0.053,
+estudio_40,False,650,voraz_cobertura,instalacion_disponible,3,3,-12520,602.6,96.4,0.058,
+estudio_40,False,675,cpsat,instalacion_disponible,3,3,-2340,531.7,92.9,0.312,óptimo
+estudio_40,False,675,voraz_proteccion,instalacion_disponible,3,3,-2340,531.7,92.9,0.058,
+estudio_40,False,675,voraz_cobertura,instalacion_disponible,3,3,-12520,602.6,96.4,0.06,
+estudio_40,False,700,cpsat,instalacion_disponible,3,3,-2340,531.7,92.9,0.278,óptimo
+estudio_40,False,700,voraz_proteccion,instalacion_disponible,3,3,-2340,531.7,92.9,0.055,
+estudio_40,False,700,voraz_cobertura,instalacion_disponible,3,3,-12520,602.6,96.4,0.059,
+estudio_40,False,725,cpsat,instalacion_disponible,3,3,-2340,531.7,92.9,0.279,óptimo
+estudio_40,False,725,voraz_proteccion,instalacion_disponible,3,3,-2340,531.7,92.9,0.053,
+estudio_40,False,725,voraz_cobertura,instalacion_disponible,3,3,-12520,602.6,96.4,0.059,
+estudio_40,False,750,cpsat,instalacion_disponible,3,3,-2340,531.7,92.9,0.278,óptimo
+estudio_40,False,750,voraz_proteccion,instalacion_disponible,3,3,-2340,531.7,92.9,0.054,
+estudio_40,False,750,voraz_cobertura,instalacion_disponible,3,3,-12520,602.6,96.4,0.059,
+estudio_40,False,775,cpsat,instalacion_disponible,3,3,-2340,531.7,92.9,0.283,óptimo
+estudio_40,False,775,voraz_proteccion,instalacion_disponible,3,3,-2340,531.7,92.9,0.055,
+estudio_40,False,775,voraz_cobertura,instalacion_disponible,3,3,-12520,602.6,96.4,0.059,
+estudio_40,False,800,cpsat,instalacion_disponible,3,3,-2340,531.7,92.9,0.281,óptimo
+estudio_40,False,800,voraz_proteccion,instalacion_disponible,3,3,-2340,531.7,92.9,0.06,
+estudio_40,False,800,voraz_cobertura,instalacion_disponible,3,3,-12520,602.6,96.4,0.063,
+prueba_piso_100,True,700,cpsat,instalacion_disponible,6,6,-21340,636.7,35.1,1.535,óptimo
+prueba_piso_100,True,700,voraz_proteccion,instalacion_disponible,6,6,-21340,636.7,35.1,1.058,
+prueba_piso_100,True,700,voraz_cobertura,instalacion_disponible,1,6,121120,674.4,84.8,1.114,
+prueba_piso_100,True,800,cpsat,instalacion_disponible,6,6,66300,778.5,73.5,2.867,óptimo
+prueba_piso_100,True,800,voraz_proteccion,instalacion_disponible,6,6,66300,778.5,73.5,1.104,
+prueba_piso_100,True,800,voraz_cobertura,instalacion_disponible,4,6,100120,779.4,84.8,1.117,
+prueba_piso_100,True,900,cpsat,instalacion_disponible,6,6,89120,849.4,85.8,2.807,óptimo
+prueba_piso_100,True,900,voraz_proteccion,instalacion_disponible,6,6,86120,849.4,84.8,1.107,
+prueba_piso_100,True,900,voraz_cobertura,instalacion_disponible,6,6,86120,849.4,84.8,1.111,
+prueba_piso_100,True,1000,cpsat,instalacion_disponible,6,6,89120,849.4,85.8,2.804,óptimo
+prueba_piso_100,True,1000,voraz_proteccion,instalacion_disponible,6,6,86120,849.4,84.8,1.105,
+prueba_piso_100,True,1000,voraz_cobertura,instalacion_disponible,6,6,86120,849.4,84.8,1.112,
+prueba_piso_100,True,1100,cpsat,instalacion_disponible,6,6,89120,849.4,85.8,3.001,óptimo
+prueba_piso_100,True,1100,voraz_proteccion,instalacion_disponible,6,6,86120,849.4,84.8,1.137,
+prueba_piso_100,True,1100,voraz_cobertura,instalacion_disponible,6,6,86120,849.4,84.8,1.202,
+prueba_piso_100,True,1200,cpsat,instalacion_disponible,6,6,89120,849.4,85.8,3.078,óptimo
+prueba_piso_100,True,1200,voraz_proteccion,instalacion_disponible,6,6,86120,849.4,84.8,1.183,
+prueba_piso_100,True,1200,voraz_cobertura,instalacion_disponible,6,6,86120,849.4,84.8,1.135,
+prueba_piso_100,True,1300,cpsat,instalacion_disponible,6,6,89120,849.4,85.8,3.049,óptimo
+prueba_piso_100,True,1300,voraz_proteccion,instalacion_disponible,6,6,86120,849.4,84.8,1.226,
+prueba_piso_100,True,1300,voraz_cobertura,instalacion_disponible,6,6,86120,849.4,84.8,1.13,
+prueba_casa_200,True,1100,cpsat,instalacion_disponible,7,8,263580,1097.1,79.7,16.439,óptimo lexicográfico
+prueba_casa_200,True,1100,voraz_proteccion,instalacion_disponible,7,8,259580,1097.1,79.0,8.359,
+prueba_casa_200,True,1100,voraz_cobertura,instalacion_disponible,5,8,285400,1098.0,83.3,6.352,
+prueba_casa_200,True,1250,cpsat,instalacion_disponible,7,8,275400,1168.0,84.0,17.713,óptimo lexicográfico
+prueba_casa_200,True,1250,voraz_proteccion,instalacion_disponible,7,8,271400,1168.0,83.3,6.573,
+prueba_casa_200,True,1250,voraz_cobertura,instalacion_disponible,7,8,271400,1168.0,83.3,6.532,
+prueba_casa_200,True,1400,cpsat,instalacion_disponible,7,8,275400,1168.0,84.0,17.12,óptimo lexicográfico
+prueba_casa_200,True,1400,voraz_proteccion,instalacion_disponible,7,8,271400,1168.0,83.3,6.315,
+prueba_casa_200,True,1400,voraz_cobertura,instalacion_disponible,7,8,271400,1168.0,83.3,6.312,
+prueba_casa_200,True,1550,cpsat,instalacion_disponible,7,8,275400,1168.0,84.0,16.104,óptimo lexicográfico
+prueba_casa_200,True,1550,voraz_proteccion,instalacion_disponible,7,8,271400,1168.0,83.3,6.161,
+prueba_casa_200,True,1550,voraz_cobertura,instalacion_disponible,7,8,271400,1168.0,83.3,6.079,
+prueba_casa_200,True,1700,cpsat,instalacion_disponible,7,8,275400,1168.0,84.0,16.044,óptimo lexicográfico
+prueba_casa_200,True,1700,voraz_proteccion,instalacion_disponible,7,8,271400,1168.0,83.3,6.126,
+prueba_casa_200,True,1700,voraz_cobertura,instalacion_disponible,7,8,271400,1168.0,83.3,6.264,
