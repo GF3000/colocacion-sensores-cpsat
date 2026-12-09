@@ -339,19 +339,21 @@ SIR -- Sirena & 65,90\,€ \\ \bottomrule
 
 \begin{frame}{Escalabilidad}
   \centering
-  \begin{tabular}{@{}lrrr@{}}
+  \begin{tabular}{@{}lrrrr@{}}
     \toprule
-    & Candidatos & Geometría & CP-SAT \\
+    & Candidatos & Geometría & Voraz & CP-SAT \\
     \midrule
-    Estudio 40\,m$^2$ & 423 & 0,8\,s & 0,1--0,4\,s \\
-    Piso de prueba $\sim$100\,m$^2$ & 1\,756 & 12\,s & $\sim$3\,s \\
-    Casa de prueba $\sim$200\,m$^2$ & 3\,461 & 63\,s & $\sim$17\,s \\
+    Estudio 40\,m$^2$ & 423 & 0,8\,s & $\sim$0,05\,s & 0,1--0,4\,s \\
+    Piso de prueba $\sim$100\,m$^2$ & 1\,756 & 12\,s & $\sim$1\,s & $\sim$3\,s \\
+    Casa de prueba $\sim$200\,m$^2$ & 3\,461 & 63\,s & $\sim$6\,s & $\sim$17\,s \\
     \bottomrule
-  \end{tabular}
-  \vspace{1.2em}
+  \end{tabular}\\[0.3em]
+  \nota{La geometría se calcula una vez y la usan los dos métodos.}
+  \vspace{0.9em}
 
   \begin{itemize}
     \item El cuello de botella es la geometría (visibilidad y radio), no el solver
+    \item El voraz es más rápido, pero ahorra poco frente a la geometría y pierde garantía
     \item Para un problema que se resuelve una vez por vivienda, segundos es aceptable
   \end{itemize}
 \end{frame}
