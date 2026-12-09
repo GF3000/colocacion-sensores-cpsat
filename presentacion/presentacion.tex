@@ -408,7 +408,6 @@ SIR -- Sirena & 65,90\,€ \\ \bottomrule
       \textbf{Marcos de Miguel}
       \begin{itemize}
         \item Modelo CP-SAT: MVP sobre el estudio de 40\,m\textsuperscript{2}
-        \item Decisiones de modelización D01--D14
         \item Experimentos reproducibles
         \item Revisión de la presentación: modelización y razonamiento
       \end{itemize}
@@ -418,7 +417,6 @@ SIR -- Sirena & 65,90\,€ \\ \bottomrule
         \item Datos, contrato JSON y arquitectura
         \item Interfaz en Streamlit: plano 2D y demo
         \item Algoritmos voraces y comparación con CP-SAT
-        \item Diapositivas y bibliografía
       \end{itemize}
   \end{columns}
 \end{frame}
@@ -469,25 +467,6 @@ SIR -- Sirena & 65,90\,€ \\ \bottomrule
       Actualizado el 24 de septiembre de 2024.
       \href{https://ajax.systems/support/posts/what-is-temperature-compensation/}{Ajax Systems Support}.
   \end{thebibliography}
-\end{frame}
-
-% ---------- Reserva para preguntas ----------
-\appendix
-\begin{frame}{Reserva: orientación diagonal del PIR}
-  \begin{itemize}
-    \item Desde una esquina, a 45°, el cono de 88,5° abarca casi toda la habitación
-    \item Las esquinas que miran al radiador o a la ventana soleada se descartan (restricción térmica)
-    \item En el estudio: 1 PIR en una esquina, junto a la ventana soleada, cubre 104 de 112 celdas
-  \end{itemize}
-\end{frame}
-
-\begin{frame}{Reserva: validación de resultados}
-  \begin{itemize}
-    \item El solver publica instalación, valor objetivo y cota
-    \item Un evaluador independiente reconstruye cobertura, coste, radio y restricciones a partir de la instalación
-    \item Se comprueba la coherencia entre etapas y garantías antes de mostrar el resultado
-    \item 140 pruebas automáticas
-  \end{itemize}
 \end{frame}
 
 \end{document}
