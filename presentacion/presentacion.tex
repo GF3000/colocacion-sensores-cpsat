@@ -316,17 +316,18 @@ SIR -- Sirena & 65,90\,€ \\ \bottomrule
 \begin{frame}{Comparación con algoritmos voraces}
   \small
   \centering
-  \begin{tabular}{@{}lrccc@{}}
+  \begin{tabular}{@{}llccc@{}}
     \toprule
-    Plano & Candidatos & Voraz clásico & Voraz «protección» & CP-SAT \\
+    Plano & Presupuesto & Voraz clásico & Voraz «protección» & CP-SAT \\
     \midrule
-    Estudio 40\,m$^2$ & 423 & \textcolor{peligro}{0 de 3} (500\,€) & igual que CP-SAT & 3 de 3 \\
-    Piso de prueba $\sim$100\,m$^2$ & 1\,756 & \textcolor{peligro}{1 de 6} (700\,€) & $F$ $-$3\,000 & 6 de 6 \\
-    Casa de prueba $\sim$200\,m$^2$ & 3\,461 & \textcolor{peligro}{5 de 8} (1\,100\,€) & $F$ $-$4\,000 & 7 de 8 \\
+    Estudio 40\,m$^2$ & 500\,€ & \textcolor{peligro}{0 de 3} · 96\,\% & 3 de 3 · 0\,\% & 3 de 3 · 0\,\% \\
+    Piso $\sim$100\,m$^2$ & 700\,€ & \textcolor{peligro}{1 de 6} · 85\,\% & 6 de 6 · 35\,\% & 6 de 6 · 35\,\% \\
+    Piso $\sim$100\,m$^2$ & 900\,€ & 6 de 6 · \textcolor{peligro}{84,8\,\%} & 6 de 6 · \textcolor{peligro}{84,8\,\%} & 6 de 6 · 85,8\,\% \\
+    Casa $\sim$200\,m$^2$ & 1\,100\,€ & \textcolor{peligro}{5 de 8} · 83\,\% & 7 de 8 · \textcolor{peligro}{79,0\,\%} & 7 de 8 · 79,7\,\% \\
     \bottomrule
   \end{tabular}\\[0.3em]
-  \nota{Aberturas exteriores protegidas con el mismo presupuesto.}
-  \vspace{1em}
+  \nota{Cada celda: aberturas exteriores protegidas · superficie cubierta. En rojo: peor que CP-SAT.}
+  \vspace{0.8em}
 
   \begin{itemize}
     \item El voraz clásico compra cobertura y deja puertas abiertas
@@ -395,6 +396,27 @@ SIR -- Sirena & 65,90\,€ \\ \bottomrule
         \item Radio lineal, igual para todo muro \cite{motley}
         \item Regla térmica heurística, no los ensayos de EN~50131-2-2 \cite{en50131}
         \item Óptimo sobre la rejilla, no sobre el plano continuo
+      \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Contribuciones de cada alumno}
+  \begin{columns}[t]
+    \column{0.48\textwidth}
+      \textbf{Marcos de Miguel}
+      \begin{itemize}
+        \item Modelo CP-SAT: MVP sobre el estudio de 40\,m\textsuperscript{2}
+        \item Decisiones de modelización D01--D14
+        \item Experimentos reproducibles
+        \item Revisión de la presentación: modelización y razonamiento
+      \end{itemize}
+    \column{0.48\textwidth}
+      \textbf{Guillermo Franco}
+      \begin{itemize}
+        \item Datos, contrato JSON y arquitectura
+        \item Interfaz en Streamlit: plano 2D y demo
+        \item Algoritmos voraces y comparación con CP-SAT
+        \item Diapositivas y bibliografía
       \end{itemize}
   \end{columns}
 \end{frame}
