@@ -1,0 +1,490 @@
+% Informe escrito del trabajo práctico, Modelos de razonamiento (MUIA, UPM), 2026-27.
+% Plantilla IEEE de congreso indicada en Moodle («Plantilla para el informe escrito»).
+% Requisitos: 8 páginas; 4.000-8.000 palabras sin referencias, tablas ni figuras;
+% Abstract (~150 palabras), 1 Introducción, 2 Descripción, 3 Trabajo relacionado,
+% 4 Discusión, 5 Conclusiones y Referencias. Entrega: lunes 11-ene-2027, 23:59.
+% Compilar desde esta carpeta:  latexmk -pdf informe.tex
+%
+% Reparto de la redacción:
+%   Marcos de Miguel:   Introducción (I) y modelo (II-A a II-E).
+%   Guillermo Franco:   datos e implementación (II-F), ejemplo (II-G), evaluación (II-H),
+%                       trabajo relacionado (III), discusión (IV), conclusiones (V).
+%   El resumen es un borrador común: revisarlo cuando esté todo.
+% Los huecos de Marcos son \pendiente{palabras}{guion}: una caja con el guion y relleno gris con
+% las palabras previstas (unas 2.000 en total), para que la paginación se parezca a la final. Con el
+% relleno el PDF ocupa 7 páginas: queda casi una página para las figuras y ecuaciones del modelo.
+% Borrar cada \pendiente al escribir su sección.
+\documentclass[conference,a4paper]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{cite}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../soluciones/comparacion/}{../presentacion/figuras/}}
+\newcommand{\eur}{\,\texteuro}
+% \pendiente{palabras}{guion}: caja con el guion y relleno gris con el número de palabras previsto.
+\newcount\relcnt
+\newcommand{\pendiente}[2]{%
+  \par\noindent\fbox{\begin{minipage}[t]{0.95\columnwidth}
+  \footnotesize\color{gray}\textbf{[Pendiente, Marcos: unas #1 palabras]} #2\end{minipage}}\par
+  {\color{gray!45}\relcnt=0 \loop\ifnum\relcnt<#1 relleno\ \advance\relcnt by 1 \repeat\par}}
+
+\begin{document}
+
+\title{Colocación de sensores de alarma con programación con restricciones:\\
+un modelo CP-SAT para seguridad residencial}
+
+\author{\IEEEauthorblockN{Marcos de Miguel}
+\IEEEauthorblockA{Máster Universitario en Inteligencia Artificial\\
+Universidad Politécnica de Madrid}
+\and
+\IEEEauthorblockN{Guillermo Franco Gimeno}
+\IEEEauthorblockA{Máster Universitario en Inteligencia Artificial\\
+Universidad Politécnica de Madrid}}
+
+\maketitle
+
+% Borrador común (unas 150 palabras). Revisar al final.
+\begin{abstract}
+Decidir qué dispositivos de un kit de alarma instalar en una vivienda, dónde colocarlos y cómo
+orientarlos es un problema combinatorio con decisiones acopladas: la cobertura de los detectores
+de movimiento depende de su orientación y de los muros, cada periférico tiene que alcanzar por
+radio al panel elegido y el presupuesto y el inventario se comparten. Presentamos un modelo de
+optimización con restricciones para este problema, resuelto con el solver CP-SAT de OR-Tools. El
+plano se discretiza en celdas y los candidatos (tipo, posición y orientación) se precalculan con
+línea de visión, alcance de radio y una regla de exclusión térmica. El objetivo es lexicográfico:
+primero proteger todos los accesos exteriores y después maximizar la cobertura y minimizar el coste.
+Sobre un estudio de 40\,m$^2$ y dos viviendas de prueba de unos 100 y 200\,m$^2$, CP-SAT
+demuestra optimalidad o infactibilidad en segundos y no es peor que dos algoritmos voraces de
+referencia, uno de los cuales deja hasta cinco accesos sin proteger; cuando se queda sin tiempo, la
+garantía que publica lo declara.
+\end{abstract}
+
+\begin{IEEEkeywords}
+programación con restricciones, CP-SAT, colocación de sensores, cobertura máxima, seguridad residencial
+\end{IEEEkeywords}
+
+% ============================================================================
+\section{Introducción}
+% Marcos de Miguel
+\pendiente{450}{Contexto y motivación (unas 500-600 palabras). Guion a partir de la presentación:
+\begin{itemize}
+\item El problema: qué dispositivos instalar, dónde y con qué orientación para proteger una
+vivienda con recursos limitados. Hoy lo decide un instalador a ojo.
+\item El kit: MAG (contacto magnético, 35,00\eur), PIR (detector de movimiento, 70,90\eur),
+PAN (panel central, 289,90\eur) y SIR (sirena, 65,90\eur), con fichas de Ajax \cite{ajaxcatalogo}.
+Entradas: plano, catálogo, inventario y presupuestos ideal y máximo.
+\item Por qué es difícil: 423 decisiones binarias ya en el estudio de 40\,m$^2$
+($2^{423}\approx2{,}17\cdot10^{127}$ asignaciones brutas); decisiones acopladas (sectores que se
+solapan, conectividad que depende del panel elegido, inventario y presupuesto compartidos);
+problemas emparentados NP-difíciles: galería de arte \cite{leelin} y cobertura máxima con
+presupuesto \cite{khuller}.
+\item Por qué un modelo de razonamiento: representación declarativa con restricciones y
+garantías del solver (óptimo probado o infactibilidad demostrada), frente a una heurística.
+\item Contribuciones del trabajo y organización del artículo (secciones II a V).
+\end{itemize}}
+
+% ============================================================================
+\section{Descripción}
+% II-A a II-E: Marcos de Miguel
+\subsection{Lenguaje de representación: optimización con restricciones}
+\pendiente{250}{COP $\mathcal M=\langle X,D,\mathcal C,f\rangle$ \cite{rossi}; variables binarias
+$x_q\in\{0,1\}$, una por candidato; CP-SAT como solver (SAT con generación perezosa de cláusulas y
+simplex) \cite{cpsat,lcg}. Por qué CP-SAT y no un MILP genérico o una búsqueda local. Figura del
+flujo plano + catálogo $\to$ candidatos $\to$ COP $\to$ CP-SAT $\to$ evaluación (\texttt{esquemas.tex}).}
+
+\subsection{Representación espacial y candidatos}
+\pendiente{380}{Dominio físico y discretización: celdas de 0,5\,m, montaje en unidades de
+0,25\,m, orientaciones cada $45^\circ$; aberturas físicas (puertas, ventanas, ventana soleada) y
+radiadores. Candidato $q=(\text{tipo},\text{posición},\text{orientación})$; reglas por tipo (MAG en
+abertura, PAN en centro libre, SIR mural, PIR mural con orientación admisible). Recuento del
+estudio: 3 MAG, 231 PIR, 111 PAN y 78 SIR. Figura del dominio físico frente al discretizado.
+Razones de diseño (D01-D14 de \texttt{docs/modelizacion}).}
+
+\subsection{Cobertura, exclusión térmica y conectividad}
+\pendiente{280}{Sector del PIR (12\,m, $88{,}5^\circ$ \cite{ajaxmotion}) con línea de visión que
+no atraviesa muros; matriz $a_{qt}$ precalculada. Exclusión de PIR que ven un radiador o una
+ventana soleada \cite{ajaxtemp} (regla propia). Conectividad en estrella:
+$d_\mathrm{eff}=d_\mathrm{eucl}+\lambda N_m\le R_\mathrm{RF}$ con $\lambda=3$\,m por tramo de muro
+y $R_\mathrm{RF}=15$\,m, inspirada en \cite{motley} y sin calibrar; conjunto $\mathcal P(q)$ de
+paneles compatibles.}
+
+\subsection{Restricciones y función objetivo}
+\pendiente{420}{Restricciones: $s_\mathrm{PAN}=1$, $s_\mathrm{SIR}\ge1$, $s_\mathrm{MAG}+s_\mathrm{PIR}\ge1$,
+inventario $s_j\le I_j$, presupuesto $K\le B_{\max}$, capacidad del panel, conectividad
+$x_q\le\sum_{p\in\mathcal P(q)}x_p$, cobertura reificada $c_t\le n_t\le M_tc_t$. Objetivo
+lexicográfico: $\min U_\mathrm{ext}$ y después $\max F=1000C+8000P_\mathrm{int}-2K-E$ (céntimos;
+$E=\max(0,K-B_\mathrm{ideal})$). Por qué lexicográfico y no una suma ponderada; pesos configurables
+y sin calibrar.}
+
+\subsection{Estrategia de resolución y garantías}
+\label{sec:protocolo}
+\pendiente{250}{Protocolo E1 (estricta: todas las aberturas exteriores protegidas), E2 (máxima
+protección exterior, solo si E1 demuestra infactibilidad) y E3 (optimización secundaria con
+$U_\mathrm{ext}$ fijado). Estados de CP-SAT (\texttt{OPTIMAL}, \texttt{FEASIBLE},
+\texttt{INFEASIBLE}, \texttt{UNKNOWN}) y qué garantía publica cada uno; 30\,s compartidos, un
+hilo, semilla 42. Validador independiente que reconstruye coste, cobertura, radio y restricciones
+sin OR-Tools.}
+
+% II-F en adelante: Guillermo Franco
+\subsection{Datos, implementación e interfaz}
+Las entradas son dos ficheros JSON, validados con JSON Schema, y un plano: el catálogo, con los dispositivos
+y los datos de sus fichas de producto; la instancia, que fija el plano, las aberturas, el
+inventario, los presupuestos y los parámetros efectivos del modelo; y el plano, un fichero de texto
+en el que cada carácter es una celda de 0,5\,m (muro, suelo, puerta, ventana, ventana soleada o
+radiador). Elegimos el fabricante Ajax porque publica las fichas técnicas de sus dispositivos
+\cite{ajaxcatalogo}; de ellas salen el alcance y la apertura del detector de movimiento
+\cite{ajaxmotion}. Los precios son valores de referencia del proyecto.
+
+El código está en Python~3.11 con OR-Tools~9.15 y se organiza en módulos que comparten un único
+contrato: la instancia se valida y se carga, la geometría genera los candidatos y sus relaciones
+(cobertura, panel compatible, exclusión térmica), el modelo construye el COP, el resolvedor aplica
+el protocolo de la Sección~\ref{sec:protocolo} y un evaluador independiente, que no importa
+OR-Tools, reconstruye a partir de la lista de dispositivos todas las restricciones y métricas.
+Cualquier método, CP-SAT o voraz, se juzga con ese mismo evaluador. El resultado se escribe en un
+JSON cuyo esquema obliga a publicar cada garantía junto a la instalación que la respalda y a
+representar con valores nulos la ausencia de instalación.
+
+Sobre ese contrato hay una aplicación web en Streamlit que dibuja el plano con Plotly: el usuario
+fija los presupuestos ideal y máximo, lanza una resolución real de CP-SAT y ve los dispositivos, el
+sector de cada detector, las celdas cubiertas, las aberturas sin proteger y la garantía obtenida.
+Separar el razonador de la interfaz mediante el contrato permitió desarrollar las dos partes en
+paralelo, con un generador de soluciones simuladas mientras el modelo no estaba terminado. El
+repositorio es público\footnote{\url{https://github.com/GF3000/colocacion-sensores-cpsat}} e
+incluye 140 pruebas automáticas, entre ellas instancias pequeñas cuyo óptimo se conoce y recorridos
+completos del estudio.
+
+\subsection{Ejemplo: el estudio de 40\,m$^2$}
+\label{sec:ejemplo}
+El escenario de referencia es un estudio rectangular de $8\times5$\,m con tres aberturas
+exteriores (una puerta, una ventana y una ventana soleada) y un radiador
+(Fig.~\ref{fig:plano600}). Tiene 112 celdas objetivo y 423 candidatos. El inventario disponible
+es de cuatro contactos, dos detectores, un panel y una sirena.
+
+La Fig.~\ref{fig:presupuesto} muestra cuántas aberturas exteriores protege la solución óptima según
+el presupuesto máximo, con el ideal igual al máximo. Por debajo de 390,80\eur{} no hay
+instalación posible: el panel (289,90\eur), la sirena (65,90\eur) y al menos un detector, el más
+barato de los cuales es un contacto (35,00\eur), ya suman esa cantidad. Con 350 y 375\eur{} CP-SAT
+no se limita a no encontrar solución, sino que \emph{demuestra} que no existe, en menos de 0,25\,s.
+Entre 400 y 425\eur{} protege una abertura; con 450\eur, dos; y desde 475\eur, las tres, todavía
+sin detector de movimiento. A partir de 550\eur{} la solución óptima añade un único PIR en la
+esquina inferior derecha, orientado a $135^\circ$ hacia el interior, que cubre 104 de las 112 celdas
+(92,9\,\%) con un coste total de 531,70\eur. Esta orientación diagonal no la dimos como pista: es la
+que el solver elige porque desde una esquina el sector de $88{,}5^\circ$ abarca casi toda la
+habitación, y porque las esquinas desde las que el detector vería el radiador o la ventana soleada
+están excluidas por la regla térmica. Las ocho celdas que quedan sin cubrir son la franja que sube por
+la pared derecha desde el detector, justo fuera de su sector, incluida la del radiador.
+
+Un presupuesto mayor no cambia la solución: un segundo PIR cuesta 70,90\eur, que en $F$ pesa
+$2\times7090=14\,180$ puntos, y solo añadiría cuatro celdas, que valen $4\,000$. Es una consecuencia
+directa de los pesos del objetivo, no del solver: con otros pesos se compraría el segundo detector.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\columnwidth]{solucion_600.png}
+\caption{Solución óptima del estudio de 40\,m$^2$ con un presupuesto de 600\eur: tres contactos,
+un panel, una sirena y un PIR en diagonal que cubre el 92,9\,\% de las celdas. Las aberturas
+protegidas tienen el borde verde.}
+\label{fig:plano600}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{estudio_proteccion.png}
+\caption{Estudio de 40\,m$^2$: aberturas exteriores protegidas por cada método según el presupuesto
+máximo. La zona gris es la infactibilidad que CP-SAT demuestra.}
+\label{fig:presupuesto}
+\end{figure}
+
+\subsection{Evaluación experimental}
+\label{sec:evaluacion}
+\textit{Métodos.} Comparamos CP-SAT con dos algoritmos voraces propios que usan los mismos
+candidatos y se puntúan con el mismo evaluador. Los dos eligen primero el panel compatible con más
+periféricos y una sirena, y después no vuelven atrás. El \emph{voraz clásico} sigue la regla de la
+cobertura máxima con presupuesto \cite{khuller}: añade en cada paso el PIR con más celdas nuevas por
+euro y gasta lo que sobra en contactos para las aberturas exteriores. El \emph{voraz de protección}
+tiene la misma prioridad que nuestro modelo: primero un contacto en cada abertura exterior que
+quepa en el presupuesto y después el PIR que más aumenta $F$, mientras lo aumente. Los resultados se
+comparan con el criterio lexicográfico del modelo: primero menos aberturas exteriores sin proteger
+y después mayor $F$.
+
+\textit{Instancias.} Además del estudio, dibujamos dos planos de prueba sintéticos para medir la
+escala: un piso de unos 100\,m$^2$ con seis aberturas exteriores y una casa de unos 200\,m$^2$ con
+ocho. No son escenarios validados del proyecto y solo sirven para estudiar el tamaño. En cada plano
+barremos el presupuesto máximo (de 350 a 800\eur{} en el estudio, de 700 a 1.300\eur{} en el piso y
+de 1.100 a 1.700\eur{} en la casa), con el ideal igual al máximo. CP-SAT se ejecuta con un solo hilo,
+semilla 42 y un límite de 30\,s por instancia, en un portátil con un AMD Ryzen~7 4800H.
+% TODO Guillermo: confirmar que la ejecución de referencia (comparacion.csv, 8-dic) se hizo en este equipo.
+
+\begin{table}[t]
+\caption{Tamaño de las instancias y tiempos medidos (segundos)}
+\label{tab:escala}
+\centering
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Plano & Celdas & Cand. & Precálc. & CP-SAT & Voraz \\
+\midrule
+Estudio 40\,m$^2$ & 112 & 423 & 0,8 & 0,1--0,4 & 0,05 \\
+Piso $\sim$100\,m$^2$ & 302 & 1.756 & 11,8 & 1,5--3,1 & 1,1--1,2 \\
+Casa $\sim$200\,m$^2$ & 606 & 3.461 & 63,1 & 16,0--17,7 & 6,1--8,4 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{\columnwidth}{\footnotesize El precálculo (geometría, visibilidad y radio) se hace una vez
+por plano y lo comparten los tres métodos. El tiempo de los voraces incluye la evaluación
+independiente.}
+\end{table}
+
+\begin{table}[t]
+\caption{Aberturas exteriores protegidas y objetivo $F$ con el mismo presupuesto}
+\label{tab:comparacion}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrccc@{}}
+\toprule
+Plano & Presup. & Voraz clásico & Voraz protección & CP-SAT \\
+\midrule
+Estudio & 450\eur & 0/3 & 2/3 & 2/3 \\
+Estudio & 500\eur & 0/3 & 3/3 & 3/3 \\
+Piso & 700\eur & 1/6 & 6/6 & 6/6 \\
+Piso & 800\eur & 4/6 & 6/6 & 6/6 \\
+Piso & 900\eur & 6/6, $F{-}3\,000$ & 6/6, $F{-}3\,000$ & 6/6 \\
+Casa & 1.100\eur & 5/8 & 7/8, $F{-}4\,000$ & 7/8 \\
+Casa & 1.250\eur & 7/8, $F{-}4\,000$ & 7/8, $F{-}4\,000$ & 7/8 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{\columnwidth}{\footnotesize $F{-}x$: mismo número de aberturas protegidas que CP-SAT, pero
+un objetivo $F$ menor en $x$ puntos (1.000 puntos por celda). En el piso y la casa los resultados
+no cambian con presupuestos mayores que los de la tabla.}
+\end{table}
+
+\textit{Calidad de la solución.} La Tabla~\ref{tab:comparacion} resume los resultados y la
+Fig.~\ref{fig:presupuesto} los del estudio. En ninguna de las 31 instancias es CP-SAT peor que un
+voraz, como cabe esperar de un método exacto que termina dentro del límite de tiempo, y en todas
+publica una garantía: óptimo, óptimo lexicográfico o infactibilidad demostrada. El voraz clásico es
+el que más falla en lo que importa: como compra cobertura antes que contactos, con presupuestos
+ajustados deja puertas y ventanas sin proteger aunque cubra mucha superficie. En el estudio, con
+450 y 500\eur, cubre el 92,9 y el 96,4\,\% de las celdas pero no protege ninguna abertura exterior;
+en el piso, con 700\eur, protege una de seis. Es el comportamiento que cabe esperar de una regla
+que optimiza otra cosa: no es un error del voraz, sino de su criterio.
+
+El voraz de protección, con la misma prioridad que el modelo, iguala a CP-SAT en el estudio y en
+el piso hasta 800\eur. A partir de ahí queda por detrás en $F$: en el piso, CP-SAT cubre tres
+celdas más con el mismo coste (85,8 frente a 84,8\,\%), y en la casa, cuatro (84,0 frente a
+83,3\,\%). La causa es estructural: el voraz fija el panel al principio y coloca los detectores de
+uno en uno, mientras que CP-SAT elige el panel, los contactos y los detectores a la vez y puede
+aceptar un detector peor en solitario que encaja mejor con los demás. La diferencia es pequeña,
+pero sin el óptimo no se podría saber.
+
+En la casa, ningún método protege las ocho aberturas ni siquiera con 1.700\eur. CP-SAT lo explica:
+la etapa estricta E1 termina con infactibilidad demostrada y la E2 prueba que siete es el máximo. Un
+voraz que se detuviera en siete aberturas no podría distinguir este caso de uno en el que solo le
+falta suerte. Con un único panel y el alcance de radio del modelo, la causa más probable es la
+distancia de esa abertura al panel; lo discutimos en la Sección~\ref{sec:discusion}.
+
+\textit{Escalabilidad.} La Tabla~\ref{tab:escala} muestra que el cuello de botella no es el
+solver, sino el precálculo geométrico: calcular la línea de visión de cada candidato PIR a cada
+celda y la distancia efectiva de cada periférico a cada panel. En la casa son 63\,s, frente a unos
+17\,s de CP-SAT, que en esta ejecución resuelve todas las instancias a optimalidad sin llegar al
+límite de 30\,s. El precálculo no depende del presupuesto, así que se hace una vez por plano. Para
+un problema que se resuelve una vez por vivienda, unos segundos de cálculo son aceptables.
+
+El margen, sin embargo, es estrecho. Repetimos el experimento con el equipo ocupado por otros
+procesos y todo fue más lento (el precálculo, entre 2,4 y 3,3 veces). Treinta de las 31 instancias dieron
+exactamente el mismo resultado, pero en la casa con 1.250\eur{} el límite de 30\,s se agotó tras
+la etapa E2: CP-SAT publicó correctamente la garantía de \emph{máxima protección} (siete de ocho
+aberturas, probado) con una instalación sin detectores de movimiento, peor en $F$ que la de los dos
+voraces. Es el comportamiento esperado de un solver con límite de tiempo y no contradice sus
+garantías, pero muestra que la ventaja de calidad sobre los voraces depende de que la búsqueda
+termine.
+
+% ============================================================================
+\section{Trabajo relacionado}
+\label{sec:relacionado}
+\textit{Cobertura y complejidad.} Nuestro problema pertenece a la familia de la localización con
+cobertura máxima, formulada como programa entero por Church y ReVelle \cite{church}. Elegir el
+mínimo de guardias que ven un polígono, el problema de la galería de arte, es NP-difícil
+\cite{leelin}, y en la cobertura máxima con $k$ conjuntos ningún algoritmo polinómico mejora el
+factor $1-1/e$ salvo que P\,=\,NP \cite{feige}. El voraz alcanza ese factor cuando la función es
+monótona y submodular y la restricción es de cardinalidad \cite{nemhauser}. Con costes distintos,
+Khuller et al.\ \cite{khuller} muestran que el voraz de cobertura por unidad de coste, sin más, no
+tiene garantía, y que combinado con una enumeración parcial recupera $1-1/e$. Nuestro problema
+rompe esas hipótesis: $F$ no es monótona, porque añadir un dispositivo puede reducirla por su coste,
+y hay restricciones de conectividad, inventario y prioridad. Ninguna garantía de aproximación
+cubre nuestros voraces, y por eso solo se pueden juzgar frente al óptimo.
+
+\textit{Colocación de cámaras.} Hörster y Lienhart \cite{horster} plantean la colocación y la
+orientación de cámaras sobre un espacio discretizado, entre otras variantes maximizando la
+cobertura con un precio total máximo, y comparan algoritmos de óptimo global con heurísticas más
+rápidas. Erdem y Sclaroff \cite{erdem} parten, como nosotros, de una planta con obstáculos y
+requisitos de cobertura por zona. Zhao et al.\ \cite{zhao} formulan la colocación como
+programación entera binaria con modelos de cámara y oclusión realistas y desarrollan una versión
+voraz para las instancias grandes, la misma comparación metodológica que hacemos aquí. Murray et
+al.\ \cite{murray} combinan un modelo de cobertura máxima con análisis de visibilidad para la
+vigilancia urbana. La revisión de Mavrinac y Chen \cite{mavrinac} sitúa nuestro sector con línea
+de visión entre los modelos de cobertura más sencillos.
+
+\textit{Sensores de movimiento en viviendas.} El trabajo más cercano es el de Fanti et
+al.\ \cite{fanti16,fanti18}, que colocan detectores PIR sobre una rejilla 2D de una vivienda real
+con obstáculos mediante programación lineal entera. Su objetivo es localizar a los residentes para
+la asistencia a la vida diaria, no detectar intrusiones, así que no modelan contactos, panel, radio
+ni regla térmica. Thomas et al.\ \cite{thomas} colocan sensores de movimiento en casas con un
+algoritmo genético, que no da garantía de optimalidad.
+
+\textit{Redes de sensores.} Chakrabarty et al.\ \cite{chakrabarty} colocan sensores sobre una
+rejilla con programación lineal entera de coste mínimo, la misma familia que nuestro modelo. Wang
+et al.\ \cite{wang03} configuran a la vez la cobertura y la conectividad de una red inalámbrica;
+nuestro caso es el más simple, una estrella de un salto hasta el panel. La revisión de Wang
+\cite{wang11} recoge los modelos probabilísticos de detección frente a los binarios como el
+nuestro.
+
+\textit{Qué aporta este trabajo.} Discretizar posición y orientación con línea de visión, plantear
+la colocación como un problema entero de cobertura con coste y comparar la solución exacta con
+voraces ya estaba publicado. No hemos encontrado, en una búsqueda no exhaustiva, un único modelo de
+restricciones que reúna un kit de alarma comercial heterogéneo con inventario y presupuesto, la
+conectividad en estrella con pérdida por muro, la exclusión térmica de los PIR y la prioridad
+lexicográfica de proteger todos los accesos exteriores, ni que publique en cada caso la garantía
+que respalda la solución.
+
+% ============================================================================
+\section{Discusión}
+\label{sec:discusion}
+\textit{Logros.} El prototipo resuelve el problema de extremo a extremo: lee un plano y un
+catálogo, construye el modelo, lo resuelve, valida la solución con un evaluador independiente y la
+muestra en una aplicación web. Con unos 400 a 3.500 candidatos, CP-SAT encuentra el óptimo en
+menos de 20\,s en todas las instancias de la ejecución de referencia y, cuando no hay instalación
+posible, lo demuestra. Cuando termina, nunca es peor que los voraces; en las viviendas grandes es
+mejor en cobertura, y frente al voraz clásico, en protección de accesos.
+
+\textit{Ventajas del enfoque.} La primera es la \emph{expresividad}: las reglas del dominio,
+como que un PIR no puede ver un radiador, que cada periférico necesita un panel al alcance o que
+el inventario es limitado, se escriben como restricciones legibles y se pueden añadir o quitar sin
+tocar el algoritmo de búsqueda. En un voraz, cada regla nueva obliga a rediseñar el criterio de
+selección. La segunda son las \emph{garantías}: el solver distingue entre «esta es la mejor
+instalación», «esta es la mejor posible, pero no protege todos los accesos» y «no hay ninguna
+instalación con este presupuesto». Para un instalador, la diferencia entre los dos últimos casos y
+un fallo de la heurística es justo la que importa. La tercera es la \emph{explicabilidad}: el
+protocolo lexicográfico, junto con el evaluador independiente, permite explicar cada resultado en
+términos del problema, como en el ejemplo del segundo PIR que no compensa
+(Sección~\ref{sec:ejemplo}).
+
+\textit{Limitaciones.} Las garantías se refieren al modelo, no a la vivienda real, y el modelo
+simplifica en varios puntos. El detector es binario y determinista: una celda está cubierta o no,
+sin probabilidad de detección ni redundancia \cite{wang11}. La pérdida de radio es lineal y la
+misma para cualquier muro, con parámetros propios sin calibrar \cite{motley}. La exclusión térmica
+es una regla de instalación, no los ensayos de la norma EN~50131-2-2 \cite{en50131}. El óptimo es
+exacto sobre la rejilla discretizada, no sobre el plano continuo, y los pesos de $F$ son
+preferencias del proyecto sin calibrar con usuarios. Hay un solo panel sin repetidores: la casa de
+prueba sugiere que en viviendas grandes esto limita la protección y que el modelo debería poder
+elegir repetidores. Por último, los dos planos grandes son sintéticos y la comparación usa voraces
+propios; una línea base publicada, como el voraz con enumeración parcial \cite{khuller}, haría la
+comparación más fuerte.
+
+\textit{Escala.} El precálculo crece con el número de candidatos por el número de celdas, y en la
+casa ya domina el tiempo total. Se puede acelerar con estructuras espaciales o recortando
+orientaciones dominadas. El solver ya roza el límite de 30\,s en la casa cuando el equipo está
+cargado (Sección~\ref{sec:evaluacion}); en viviendas mayores, con varios pisos o con repetidores,
+el espacio de búsqueda crecerá. Entonces convendrá repartir el tiempo entre etapas, usar varios
+hilos, arrancar CP-SAT con la solución del voraz como pista y medir el hueco que publica en lugar
+de suponer el óptimo.
+
+% ============================================================================
+\section{Conclusiones}
+\label{sec:conclusiones}
+Hemos mostrado que colocar los dispositivos de una alarma doméstica se puede expresar como un
+problema de optimización con restricciones con reglas del dominio legibles y resolverse con CP-SAT
+en segundos para viviendas de hasta 200\,m$^2$. Cuando termina, el método exacto nunca es peor
+que los voraces de referencia, es mejor en las viviendas grandes y, sobre todo, sabe cuándo su
+solución es la mejor y cuándo no existe ninguna; cuando no termina, lo dice. Las líneas de trabajo futuro son un modelo probabilístico de detección,
+la calibración del radio con medidas reales, varios paneles o repetidores, escenarios reales
+validados y una comparación con heurísticas publicadas.
+
+\section*{Contribuciones de cada autor}
+% Revisar entre los dos.
+\textbf{Marcos de Miguel:} formalización del modelo y decisiones de modelización, implementación
+del modelo CP-SAT, del protocolo de resolución E1-E3 y del evaluador independiente, y experimentos
+del MVP. \textbf{Guillermo Franco:} arquitectura y contrato de datos, catálogo y planos,
+aplicación web en Streamlit, algoritmos voraces y comparación experimental, búsqueda bibliográfica
+y diapositivas.
+
+\begin{thebibliography}{99}
+\footnotesize
+\bibitem{church} R.~Church and C.~ReVelle, ``The maximal covering location problem,''
+\emph{Papers of the Regional Science Association}, vol.~32, no.~1, pp.~101--118, 1974,
+doi:10.1007/BF01942293.
+\bibitem{leelin} D.~T. Lee and A.~K. Lin, ``Computational complexity of art gallery problems,''
+\emph{IEEE Trans. Inf. Theory}, vol.~32, no.~2, pp.~276--282, 1986, doi:10.1109/TIT.1986.1057165.
+\bibitem{nemhauser} G.~L. Nemhauser, L.~A. Wolsey, and M.~L. Fisher, ``An analysis of
+approximations for maximizing submodular set functions---I,'' \emph{Math. Programming}, vol.~14,
+pp.~265--294, 1978, doi:10.1007/BF01588971.
+\bibitem{feige} U.~Feige, ``A threshold of $\ln n$ for approximating set cover,'' \emph{J. ACM},
+vol.~45, no.~4, pp.~634--652, 1998, doi:10.1145/285055.285059.
+\bibitem{khuller} S.~Khuller, A.~Moss, and J.~Naor, ``The budgeted maximum coverage problem,''
+\emph{Inf. Process. Lett.}, vol.~70, no.~1, pp.~39--45, 1999, doi:10.1016/S0020-0190(99)00031-9.
+\bibitem{rossi} F.~Rossi, P.~van Beek, and T.~Walsh, Eds., \emph{Handbook of Constraint
+Programming}. Amsterdam: Elsevier, 2006.
+\bibitem{lcg} O.~Ohrimenko, P.~J. Stuckey, and M.~Codish, ``Propagation via lazy clause
+generation,'' \emph{Constraints}, vol.~14, no.~3, pp.~357--391, 2009, doi:10.1007/s10601-008-9064-x.
+\bibitem{cpsat} L.~Perron, F.~Didier, and S.~Gay, ``The CP-SAT-LP solver (invited talk),'' in
+\emph{Proc. CP 2023}, LIPIcs vol.~280, 2023, pp.~3:1--3:2, doi:10.4230/LIPIcs.CP.2023.3.
+Software: Google OR-Tools v9.15.
+\bibitem{horster} E.~Hörster and R.~Lienhart, ``On the optimal placement of multiple visual
+sensors,'' in \emph{Proc. 4th ACM Int. Workshop on Video Surveillance and Sensor Networks}, 2006,
+pp.~111--120, doi:10.1145/1178782.1178800.
+\bibitem{erdem} U.~M. Erdem and S.~Sclaroff, ``Automated camera layout to satisfy task-specific
+and floor plan-specific coverage requirements,'' \emph{Comput. Vis. Image Underst.}, vol.~103,
+no.~3, pp.~156--169, 2006, doi:10.1016/j.cviu.2006.06.005.
+\bibitem{murray} A.~T. Murray, K.~Kim, J.~W. Davis, R.~Machiraju, and R.~Parent, ``Coverage
+optimization to support security monitoring,'' \emph{Comput. Environ. Urban Syst.}, vol.~31, no.~2,
+pp.~133--147, 2007, doi:10.1016/j.compenvurbsys.2006.06.002.
+\bibitem{zhao} J.~Zhao, S.-C. Cheung, and T.~Nguyen, ``Optimal camera network configurations for
+visual tagging,'' \emph{IEEE J. Sel. Topics Signal Process.}, vol.~2, no.~4, pp.~464--479, 2008,
+doi:10.1109/JSTSP.2008.2001430.
+\bibitem{mavrinac} A.~Mavrinac and X.~Chen, ``Modeling coverage in camera networks: A survey,''
+\emph{Int. J. Comput. Vis.}, vol.~101, no.~1, pp.~205--226, 2013, doi:10.1007/s11263-012-0587-7.
+\bibitem{fanti16} M.~P. Fanti, M.~Roccotelli, J.-J. Lesage, and G.~Faraut, ``Motion detector
+placement optimization in smart homes for inhabitant location tracking,'' in \emph{Proc. IEEE ETFA},
+2016, pp.~1--6, doi:10.1109/ETFA.2016.7733558.
+\bibitem{fanti18} M.~P. Fanti, G.~Faraut, J.-J. Lesage, and M.~Roccotelli, ``An integrated
+framework for binary sensor placement and inhabitants location tracking,'' \emph{IEEE Trans. Syst.,
+Man, Cybern.: Syst.}, vol.~48, no.~1, pp.~154--160, 2018, doi:10.1109/TSMC.2016.2597699.
+\bibitem{thomas} B.~L. Thomas, A.~S. Crandall, and D.~J. Cook, ``A genetic algorithm approach to
+motion sensor placement in smart environments,'' \emph{J. Reliable Intell. Environ.}, vol.~2,
+no.~1, pp.~3--16, 2016, doi:10.1007/s40860-015-0015-1.
+\bibitem{chakrabarty} K.~Chakrabarty, S.~S. Iyengar, H.~Qi, and E.~Cho, ``Grid coverage for
+surveillance and target location in distributed sensor networks,'' \emph{IEEE Trans. Comput.},
+vol.~51, no.~12, pp.~1448--1453, 2002, doi:10.1109/TC.2002.1146711.
+\bibitem{wang03} X.~Wang, G.~Xing, Y.~Zhang, C.~Lu, R.~Pless, and C.~Gill, ``Integrated coverage
+and connectivity configuration in wireless sensor networks,'' in \emph{Proc. ACM SenSys}, 2003,
+pp.~28--39, doi:10.1145/958491.958496.
+\bibitem{wang11} B.~Wang, ``Coverage problems in sensor networks: A survey,'' \emph{ACM Comput.
+Surv.}, vol.~43, no.~4, pp.~1--53, 2011, doi:10.1145/1978802.1978811.
+\bibitem{motley} A.~J. Motley and J.~M.~P. Keenan, ``Personal communication radio coverage in
+buildings at 900\,MHz and 1700\,MHz,'' \emph{Electron. Lett.}, vol.~24, no.~12, pp.~763--764,
+1988, doi:10.1049/el:19880515.
+\bibitem{en50131} CENELEC, \emph{EN 50131-2-2:2021. Alarm systems -- Intrusion and hold-up systems
+-- Part 2-2: Requirements for passive infrared detectors}, 2021.
+\bibitem{ajaxcatalogo} Ajax Systems, ``Catálogo de productos (DoorProtect Jeweller, MotionProtect
+Jeweller, Hub 2, HomeSiren Jeweller).'' [En línea]. Disponible:
+\url{https://ajax.systems/es/products/}
+\bibitem{ajaxmotion} Ajax Systems, ``MotionProtect Jeweller: manual de usuario y ficha técnica.''
+[En línea]. Disponible: \url{https://ajax.systems/support/manuals/motionprotect/}
+\bibitem{ajaxtemp} Ajax Systems, ``What is temperature compensation in motion detectors?'' [En
+línea]. Disponible: \url{https://ajax.systems/support/posts/what-is-temperature-compensation/}
+\end{thebibliography}
+
+\end{document}
